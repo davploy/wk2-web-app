@@ -1,0 +1,38 @@
+:root {
+  --blue: #000000;
+  --darkblue: #000000;
+  --pink: #454545;
+  --darkpink: #000000;
+
+}
+
+button,   .customUpload {
+    background-color: var(--pink);
+    border: var(--blue);
+    color: white;
+    font-weight: bold;
+    padding: 10px 15px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    margin: 4px 2px;
+    cursor: pointer;
+    border-radius: 10px;
+    transition: all 0.1s ease-in-out;
+    
+  }
+
+
+  
+  button:hover,  .customUpload:hover {
+    background-color: var(--darkpink);
+  }
+
+
+  .fileText {
+    color: white;
+    padding: 1px 5px;
+    font-size: 14px;
+  }
+  

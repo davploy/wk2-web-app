@@ -1,0 +1,12 @@
+
+.definition-input {
+  padding:5px 0px;
+	width: 300px;
+}
+
+.input-title {
+  font-size: .9rem;
+  text-align: left;
+  color: #000000;
+  margin-bottom: 1rem;
+}
