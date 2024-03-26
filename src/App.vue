@@ -11,6 +11,7 @@ import ToggleSwitch from "./components/ToggleSwitch.vue"
 import ComputeButton from "./components/ComputeButton.vue"
 import DownloadButton from "./components/DownloadButton.vue"
 import UploadSTL from "./components/UploadSTL.vue"
+import { store } from "./stores/storeSingletons"
 
 import def from './assets/240320_bulldog_metadata.gh' //import Grasshopper definition for assets
 
@@ -340,7 +341,7 @@ with data, objects, functions etc. -->
     </div>
 
     <div id="viewer" class="container">
-      <div v-show="false"  class="loader__element" ></div>
+      <div v-show="store.computing"  class="loader__element" ></div>
 
       <GeometryView :data="computeData" :path="path" :runCompute="compute" @updateMetadata="receiveMetedata"
         ref="childRef" />
@@ -442,8 +443,8 @@ h2 {
 
 :root {
   --main-color: #111;
-  --loader-color: #4CAF50;
-  --back-color: #A5D6A7;
+  --loader-color: #0090f0;
+  --back-color: #a5c2d6;
   --time: 3s;
   --size: 3px;
 }
