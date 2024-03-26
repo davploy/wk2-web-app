@@ -1,4 +1,3 @@
-
 <script setup>
 
 import { ref, computed } from "vue";
@@ -17,23 +16,23 @@ import def from './assets/240320_bulldog_metadata.gh' //import Grasshopper defin
 
 
 // Slider inputs
-let SocketThicknessName = ref("Socket Thickness") 
-let SocketThicknessValue = ref(5) 
+let SocketThicknessName = ref("Socket Thickness")
+let SocketThicknessValue = ref(5)
 
-let OuterLoftPosName = ref("Outer Loft Position") 
-let OuterLoftPosValue = ref(50) 
+let OuterLoftPosName = ref("Outer Loft Position")
+let OuterLoftPosValue = ref(50)
 
-let InnerLoftPosName = ref("Inner Loft Position") 
-let InnerLoftPosValue = ref(30) 
+let InnerLoftPosName = ref("Inner Loft Position")
+let InnerLoftPosValue = ref(30)
 
-let SplitPlaneName = ref("Split Plane Position") 
-let SplitPlaneValue = ref(100) 
+let SplitPlaneName = ref("Split Plane Position")
+let SplitPlaneValue = ref(100)
 
-let TongueLengthName = ref("Tongue Length") 
-let TongueLengthValue = ref(10) 
+let TongueLengthName = ref("Tongue Length")
+let TongueLengthValue = ref(10)
 
-let VoxelSizeName = ref("Voxel Size") 
-let VoxelSizeValue = ref(0.500) 
+let VoxelSizeName = ref("Voxel Size")
+let VoxelSizeValue = ref(0.500)
 
 
 // Toggle inputs
@@ -49,34 +48,34 @@ let ToggleRunDendroValue = ref(false)
 
 // Toggle previews
 let LockBodyToggleName = ref("LockBody")
-let LockBodyToggleValue  = ref(true)
+let LockBodyToggleValue = ref(true)
 
 let RingToggleName = ref("Ring")
-let RingToggleValue  = ref(true)
+let RingToggleValue = ref(true)
 
 let CutBodyToggleName = ref("CutBody")
-let CutBodyToggleValue  = ref(true)
+let CutBodyToggleValue = ref(true)
 
 let SocketToggleName = ref("Socket")
-let SocketToggleValue  = ref(true)
+let SocketToggleValue = ref(true)
 
 let LoftsToggleName = ref("Lofts")
-let LoftsToggleValue  = ref(true)
+let LoftsToggleValue = ref(true)
 
 let DimsToggleName = ref("Dims")
-let DimsToggleValue  = ref(true)
+let DimsToggleValue = ref(true)
 
 let SplitPlanesToggleName = ref("SplitPlanes")
-let SplitPlanesToggleValue  = ref(true)
+let SplitPlanesToggleValue = ref(true)
 
 let SingleMeshToggleName = ref("SingleMesh")
-let SingleMeshToggleValue  = ref(true)
+let SingleMeshToggleValue = ref(true)
 
 let LowerMeshToggleName = ref("LowerMesh")
-let LowerMeshToggleValue  = ref(true)
+let LowerMeshToggleValue = ref(true)
 
 let UpperMeshToggleName = ref("UpperMesh")
-let UpperMeshToggleValue  = ref(true)
+let UpperMeshToggleValue = ref(true)
 
 
 
@@ -97,7 +96,7 @@ const childRef = ref(null)
 // Modified to accept and pass an additional 'name' argument
 const callChildFunction = (show, geoName) => {
   if (childRef.value) {
-    childRef.value.toggleGeometry(show,geoName);
+    childRef.value.toggleGeometry(show, geoName);
   }
 };
 
@@ -105,16 +104,16 @@ const callChildFunction = (show, geoName) => {
 function updateValue(newValue, parameterName) {
   if (parameterName === SocketThicknessName.value) {
     SocketThicknessValue.value = newValue
-  } 
+  }
   else if (parameterName === OuterLoftPosName.value) {
     OuterLoftPosValue.value = newValue
-  }else if (parameterName === InnerLoftPosName.value) {
+  } else if (parameterName === InnerLoftPosName.value) {
     InnerLoftPosValue.value = newValue
-  }else if (parameterName === SplitPlaneName.value) {
+  } else if (parameterName === SplitPlaneName.value) {
     SplitPlaneValue.value = newValue
-  }else if (parameterName === TongueLengthName.value) {
+  } else if (parameterName === TongueLengthName.value) {
     TongueLengthValue.value = newValue
-  }else if (parameterName === VoxelSizeName.value) {
+  } else if (parameterName === VoxelSizeName.value) {
     VoxelSizeValue.value = newValue
   }
 
@@ -136,15 +135,15 @@ function updateToggleValue(id, value) {
   }
   else if (id === ToggleRunDendroName.value) {
     ToggleRunDendroValue.value = value
-  } 
-  
+  }
+
 
 }
 
 // Function to update the state based on toggle component
 function updateTogglePreviewValue(id, value) {
   toggleValues[id] = value;
-  
+
 
   if (id === LockBodyToggleName.value) {
     LockBodyToggleValue.value = value
@@ -175,7 +174,7 @@ function updateTogglePreviewValue(id, value) {
   }
   else if (id === UpperMeshToggleName.value) {
     UpperMeshToggleValue.value = value
-  } 
+  }
 
   console.log(id, value)
   callChildFunction(id, value)
@@ -186,8 +185,8 @@ function updateTogglePreviewValue(id, value) {
 function updateStlData(newData) {
   encodedFile.value = newData
   isButtonDisabled.value = false
-  compute.value = true  
-  
+  compute.value = true
+
 }
 
 //receive metadata from GeometryView component if any
@@ -198,8 +197,8 @@ function receiveMetedata(newMetadata) {
 }
 
 
-function runCompute(newVal){
-  compute.value = newVal  
+function runCompute(newVal) {
+  compute.value = newVal
 }
 
 const downloadSTL = () => {
@@ -221,12 +220,13 @@ const computeData = computed(() => {
     [InnerLoftPosName.value]: InnerLoftPosValue.value,
     [SplitPlaneName.value]: SplitPlaneValue.value,
     [TongueLengthName.value]: TongueLengthValue.value,
-    [VoxelSizeName.value]: VoxelSizeValue.value    
+    [VoxelSizeName.value]: VoxelSizeValue.value
 
   };
   return data
 })
 
+const loader = ref(false)
 
 </script>
 
@@ -235,159 +235,95 @@ with data, objects, functions etc. -->
 <template>
   <Header title="Advanced3D Web App"></Header>
 
+
   <div id="content">
+
+
+
     <div id="sidebar" class="container">
       <h2>Bulldog</h2>
-      
-      
+
+
       <p><!-- enter a description here  --></p>
-      
-      <hr> 
+
+      <hr>
 
       <div id="Inputs">
-          <h2>Inputs</h2>
+        <h2>Inputs</h2>
 
-      <UploadSTL @encodedStl="updateStlData"/>
-      
+        <UploadSTL @encodedStl="updateStlData" />
+
         <!-- <div>
         <button @click="callChildFunction(true, 'TrueName')">Call Child Function with True</button>
         <button @click="callChildFunction(false, 'FalseName')">Call Child Function with False</button>
         </div> -->
 
-          <SliderInput 
-            :title="SocketThicknessName"
-            :min = ".1"
-            :max = "10"
-            :step = ".1"
-            :val = "SocketThicknessValue" 
-            @update="updateValue"
-          ></SliderInput>
+        <SliderInput :title="SocketThicknessName" :min=".1" :max="10" :step=".1" :val="SocketThicknessValue"
+          @update="updateValue"></SliderInput>
 
-          <SliderInput 
-            :title="OuterLoftPosName"
-            :min = ".1"
-            :max = "10"
-            :step = ".1"
-            :val = "OuterLoftPosValue" 
-            @update="updateValue"
-          ></SliderInput>
+        <SliderInput :title="OuterLoftPosName" :min=".1" :max="10" :step=".1" :val="OuterLoftPosValue"
+          @update="updateValue"></SliderInput>
 
-          <SliderInput 
-            :title="InnerLoftPosName"
-            :min = ".1"
-            :max = "100"
-            :step = ".001"
-            :val = "InnerLoftPosValue" 
-            @update="updateValue"
-          ></SliderInput>
+        <SliderInput :title="InnerLoftPosName" :min=".1" :max="100" :step=".001" :val="InnerLoftPosValue"
+          @update="updateValue"></SliderInput>
 
-          <SliderInput 
-            :title="SplitPlaneName"
-            :min = "0"
-            :max = "500"
-            :step = "1"
-            :val = "SplitPlaneValue" 
-            @update="updateValue"
-          ></SliderInput>
+        <SliderInput :title="SplitPlaneName" :min="0" :max="500" :step="1" :val="SplitPlaneValue" @update="updateValue">
+        </SliderInput>
 
-          <SliderInput 
-            :title="TongueLengthName"
-            :min = "0"
-            :max = "100"
-            :step = "1"
-            :val = "TongueLengthValue" 
-            @update="updateValue"
-          ></SliderInput>
+        <SliderInput :title="TongueLengthName" :min="0" :max="100" :step="1" :val="TongueLengthValue"
+          @update="updateValue"></SliderInput>
 
-          <SliderInput 
-            :title="VoxelSizeName"
-            :min = "0"
-            :max = "1"
-            :step = ".001"
-            :val = "VoxelSizeValue" 
-            @update="updateValue"
-          ></SliderInput>
+        <SliderInput :title="VoxelSizeName" :min="0" :max="1" :step=".001" :val="VoxelSizeValue" @update="updateValue">
+        </SliderInput>
 
-          <!-- <ToggleInput :title="toggleName" :val="toggleValue" @update="updateValue"></ToggleInput> -->
-
-          <ToggleSwitch :title="ToggleFlipName" :defaultValue="ToggleFlipValue" @update="updateToggleValue(ToggleFlipName, $event)" />
-          <ToggleSwitch :title="ToggleSplitName" :defaultValue="ToggleSplitValue" @update="updateToggleValue(ToggleSplitName, $event)" /> 
-          <ToggleSwitch :title="ToggleRunDendroName" :defaultValue="ToggleRunDendroValue" @update="updateToggleValue(ToggleRunDendroName, $event)" />
-          
+        <ToggleSwitch :title="ToggleFlipName" :defaultValue="ToggleFlipValue"
+          @update="updateToggleValue(ToggleFlipName, $event)" />
+        <ToggleSwitch :title="ToggleSplitName" :defaultValue="ToggleSplitValue"
+          @update="updateToggleValue(ToggleSplitName, $event)" />
+        <ToggleSwitch :title="ToggleRunDendroName" :defaultValue="ToggleRunDendroValue"
+          @update="updateToggleValue(ToggleRunDendroName, $event)" />
 
 
-          <ComputeButton 
-          title="Compute" 
-          @click="runCompute" 
-          :isDisabled="isButtonDisabled"
-          />
+        <ComputeButton title="Compute" @click="runCompute" :isDisabled="isButtonDisabled" />
 
-         </div>
+      </div>
 
-         <hr> 
+      <hr>
 
-         <div id="previews">
 
-          <h2>Previews</h2>
 
-        <!-- <button @click="callChildFunction(true, 'TrueName')">Call Child Function with True</button> -->
+      <div id="previews">
+        <h2>Previews</h2>
 
-        <!-- <Toggle :title="SocketToggleName" 
-          :defaultValue="SocketToggleValue" 
-          @update="callChildFunction( $event, SocketToggleName)"
-          ></Toggle> -->
+        <Toggle title="Lock Body" :defaultValue="LockBodyToggleValue"
+          @update="callChildFunction($event, LockBodyToggleName)"></Toggle>
 
-        
-          
-          <Toggle title="Lock Body" 
-          :defaultValue="LockBodyToggleValue" 
-          @update="callChildFunction( $event, LockBodyToggleName)"
-          ></Toggle>
+        <Toggle :title="SocketToggleName" :defaultValue="SocketToggleValue"
+          @update="callChildFunction($event, SocketToggleName)"></Toggle>
 
-          <Toggle :title="SocketToggleName" 
-          :defaultValue="SocketToggleValue" 
-          @update="callChildFunction( $event, SocketToggleName)"
-          ></Toggle>
+        <Toggle :title="CutBodyToggleName" :defaultValue="CutBodyToggleValue"
+          @update="callChildFunction($event, CutBodyToggleName)"></Toggle>
 
-          <Toggle :title="CutBodyToggleName"
-          :defaultValue="CutBodyToggleValue"
-          @update="callChildFunction( $event, CutBodyToggleName)"
-          ></Toggle>
+        <Toggle :title="RingToggleName" :defaultValue="RingToggleValue"
+          @update="callChildFunction($event, RingToggleName)"></Toggle>
 
-          <Toggle :title="RingToggleName"
-          :defaultValue="RingToggleValue"
-          @update="callChildFunction( $event, RingToggleName)"
-          ></Toggle>
+        <Toggle :title="LoftsToggleName" :defaultValue="LoftsToggleValue"
+          @update="callChildFunction($event, LoftsToggleName)"></Toggle>
 
-          <Toggle :title="LoftsToggleName"
-          :defaultValue="LoftsToggleValue"
-          @update="callChildFunction( $event, LoftsToggleName)"
-          ></Toggle>
+        <Toggle :title="DimsToggleName" :defaultValue="DimsToggleValue"
+          @update="callChildFunction($event, DimsToggleName)"></Toggle>
 
-          <Toggle :title="DimsToggleName"
-          :defaultValue="DimsToggleValue"
-          @update="callChildFunction( $event, DimsToggleName)"
-          ></Toggle>
+        <Toggle :title="SplitPlanesToggleName" :defaultValue="SplitPlanesToggleValue"
+          @update="callChildFunction($event, SplitPlanesToggleName)"></Toggle>
 
-          <Toggle :title="SplitPlanesToggleName"
-          :defaultValue="SplitPlanesToggleValue"
-          @update="callChildFunction( $event, SplitPlanesToggleName)"
-          ></Toggle>
+        <Toggle :title="SingleMeshToggleName" :defaultValue="SingleMeshToggleValue"
+          @update="callChildFunction($event, SingleMeshToggleName)"></Toggle>
 
-          <Toggle :title="SingleMeshToggleName"
-          :defaultValue="SingleMeshToggleValue"
-          @update="callChildFunction( $event, SingleMeshToggleName)"
-          ></Toggle>
-          
-          <Toggle :title="LowerMeshToggleName"
-          :defaultValue="LowerMeshToggleValue"
-          @update="callChildFunction( $event, LowerMeshToggleName)"
-          ></Toggle>
+        <Toggle :title="LowerMeshToggleName" :defaultValue="LowerMeshToggleValue"
+          @update="callChildFunction($event, LowerMeshToggleName)"></Toggle>
 
-          <Toggle :title="UpperMeshToggleName"
-          :defaultValue="UpperMeshToggleValue"
-          @update="callChildFunction( $event, UpperMeshToggleName)"
-          ></Toggle> 
+        <Toggle :title="UpperMeshToggleName" :defaultValue="UpperMeshToggleValue"
+          @update="callChildFunction($event, UpperMeshToggleName)"></Toggle>
 
 
 
@@ -395,26 +331,19 @@ with data, objects, functions etc. -->
 
 
 
-        </div>
+      </div>
 
-        <hr> 
- 
-        <DownloadButton 
-          title="Download STL" 
-          @click="downloadSTL"
-          />
+      <hr>
+
+      <DownloadButton title="Download STL" @click="downloadSTL" />
 
     </div>
-      
-    <div id="viewer" class="container">
 
-      <GeometryView
-      :data="computeData"
-      :path="path"
-      :runCompute="compute"
-      @updateMetadata="receiveMetedata"
-      ref="childRef" 
-      />
+    <div id="viewer" class="container">
+      <div v-show="false"  class="loader__element" ></div>
+
+      <GeometryView :data="computeData" :path="path" :runCompute="compute" @updateMetadata="receiveMetedata"
+        ref="childRef" />
 
     </div>
   </div>
@@ -423,16 +352,14 @@ with data, objects, functions etc. -->
 
 <!-- Style is for CSS styling -->
 <style>
-
-
 #app {
   font-family: Avenir, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color: #2c3e50;
 
-      
-  background-color: rgb(255, 255, 255); 
+
+  background-color: rgb(255, 255, 255);
   color: rgb(0, 0, 0);
 }
 
@@ -444,32 +371,32 @@ h2 {
   letter-spacing: 0.01em;
 }
 
-#content{
-    
-    display: flex;
-    height: calc(100vh - 68px);
+#content {
+
+  display: flex;
+  height: calc(100vh - 71px);
 
 }
 
-#sidebar{
-    
-    width:340px;
-    padding: 10px;
-    margin:5px;
-    overflow: auto;
+#sidebar {
+
+  width: 340px;
+  padding: 10px;
+  margin: 5px;
+  overflow: auto;
 }
 
-#viewer{
-    width: calc(100% - 340px);
-    
+#viewer {
+  width: calc(100% - 340px);
+
 }
 
 
-.container{
+.container {
 
-    border-style: dotted;
-    border-width: 1px;
-    margin:5px;
+  border-style: dotted;
+  border-width: 1px;
+  margin: 5px;
 
 
 }
@@ -493,7 +420,7 @@ h2 {
 
 
 
-.metadata{
+.metadata {
 
   margin-top: 30px;
   padding: 5px;
@@ -506,10 +433,52 @@ h2 {
 
 }
 
-#previews{
+#previews {
 
   margin-top: 20px;
 }
 
-</style>
 
+
+:root {
+  --main-color: #111;
+  --loader-color: #4CAF50;
+  --back-color: #A5D6A7;
+  --time: 3s;
+  --size: 3px;
+}
+
+.loader {
+	background-color: var(--main-color);
+	overflow: hidden;
+  width: 100%;
+  height: 100%;
+  position: fixed;
+  top: 0; left: 0;
+  display: flex;
+  align-items: center;
+  align-content: center; 
+  justify-content: flex-start;  
+	z-index: 100000;
+}
+
+.loader__element {
+	height: var(--size);
+	width: 100%;
+	background: var(--back-color);
+
+}
+
+.loader__element:before {
+	content: '';
+	display: block;
+	background-color: var(--loader-color);
+	height: var(--size);
+	width: 0;
+  animation: getWidth var(--time) ease-in infinite;
+}
+
+@keyframes getWidth {
+	100% { width: 100%; }
+}
+</style>

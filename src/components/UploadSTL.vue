@@ -53,7 +53,10 @@ const uploadFile = async (event) => {
 </script>
   
 <style scoped>
-  .customUpload {
-  }
 
+#stl-chosen{
+    margin-left: 10px;
+    color: #333;
+    font-size: 0.9em;
+}
 </style>
