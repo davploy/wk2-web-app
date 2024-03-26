@@ -33,7 +33,8 @@ watch(() => props.runCompute, (newValue) => {
 
 
 // Three js objects
-let renderer, camera, scene, controls, container
+let renderer, camera, scene, controls, container, exportscene
+let exportMeshes = []
 
 
 function init() {
@@ -55,6 +56,7 @@ function init() {
 
   // https://threejs.org/docs/?q=scene#api/en/scenes/Scene
   scene = new THREE.Scene()
+
   scene.background = new THREE.Color("#f5f6fa")
 
 
@@ -93,6 +95,7 @@ async function compute() {
     }
   })
 
+  exportMeshes = []
 
   const buffer = new Uint8Array(doc.toByteArray()).buffer;
   loader.parse(buffer, function (object) {
@@ -137,9 +140,8 @@ async function compute() {
             child.material = basicmat
           }
           if (name == "Socket") {
-  
-            // drawDimensions(child)
 
+            // exportGroup.add(child)
             
           }
           if (name == "SplitPlanes") {
@@ -149,7 +151,14 @@ async function compute() {
             child.material = transmat
 
           } 
+          if (name == "SingleMesh" ||  name == "LowerMesh" || name == "UpperMesh" ) {
+  
+            // apply three gray two sided transparent material
+            exportMeshes.push(child.clone())
 
+
+          } 
+          
           else {
 
             //get child current material color and apply two side transparency
@@ -193,96 +202,12 @@ async function compute() {
 }
 
 
-function drawDimensions(object) {
 
-  //get bounding box of object
-  const bbox = new THREE.Box3().setFromObject(object)
-
-  //get center of bounding box
-  const center = bbox.getCenter(new THREE.Vector3())
-
-  //get size of bounding box
-  const size = bbox.getSize(new THREE.Vector3())
-
-  //get min and max of bounding box
-  const min = bbox.min
-  const max = bbox.max
-
-  //get dimensions
-  const dims = {
-    x: size.x,
-    y: size.y,
-    z: size.z
-  }
-
-  //get positions
-  const positions = {
-    min: min,
-    max: max,
-    center: center
-  }
-
-  //draw dimensions
-  const dimLines = []
-  const dimTexts = []
-  
-  //draw x dimension
-  const xDim = new THREE.Vector3(size.x, 0, 0)
-  const xDimLine = new THREE.Line3(min, xDim)
-  dimLines.push(xDimLine)
-
-  //draw y dimension
-  const yDim = new THREE.Vector3(0, size.y, 0)
-  const yDimLine = new THREE.Line3(min, yDim)
-  dimLines.push(yDimLine)
-
-  //draw z dimension
-  const zDim = new THREE.Vector3(0, 0, size.z)
-  const zDimLine = new THREE.Line3(min, zDim)
-  dimLines.push(zDimLine)
-
-  //draw text
-  const xDimText = new THREE.Vector3(size.x, 0, 0)
-  const yDimText = new THREE.Vector3(0, size.y, 0)
-  const zDimText = new THREE.Vector3(0, 0, size.z)
-
-  dimTexts.push(xDimText)
-  dimTexts.push(yDimText)
-  dimTexts.push(zDimText)
-
-  //draw lines
-  dimLines.forEach((line) => {
-    const points = [line.start, line.end]
-    const geometry = new THREE.BufferGeometry().setFromPoints(points)
-    const material = new THREE.LineBasicMaterial({ color: 0x000000 })
-    const lineObject = new THREE.Line(geometry, material)
-    scene.add(lineObject)
-  })
-
-  //draw text
-  dimTexts.forEach((text) => {
-    const textGeo = new THREE.TextGeometry("test", {
-      font: font,
-      size: 1,
-      height: 0.1,
-      curveSegments: 12,
-      bevelEnabled: false
-    })
-    const textMaterial = new THREE.MeshBasicMaterial({ color: 0x000000 })
-    const textMesh = new THREE.Mesh(textGeo, textMaterial)
-    textMesh.position.set(text.x, text.y, text.z)
-    scene.add(textMesh)
-  })
-
-  return dims
-
-
-
-}
- 
-
+// toggle geometry visibility
 function toggleGeometry(show, geoName) {
   // console.log("toggling geometry")
+
+
   //traverse the scene. check for attribues and remove objects that are name mesh
   scene.traverse((child) => {
 
@@ -369,22 +294,50 @@ function zoomCameraToSelection(camera, controls, selection, fitOffset = 1.1) {
 
 function downloadStl() {
 
-  const exporter = new STLExporter();
-  const result = exporter.parse(scene, { binary: true });
-  const filename = 'adv3d-bulldog.stl';
-  const blob = new Blob([result], { type: 'application/octet-stream' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
+  console.log("exportMeshes", exportMeshes)
 
-  link.style.display = 'none';
-  link.href = url;
-  link.download = filename; 
+  if (exportMeshes.length == 0) {
+    alert("No geometry to export");
+    return
+  }
 
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+  let exportscenes = []
+  
+  exportMeshes.forEach(mesh => {
+    exportscene = new THREE.Scene()
+    exportscene.add(mesh)
+    exportscenes.push(exportscene)
+  })
 
-  URL.revokeObjectURL(url);
+
+  for(let i = 0; i < exportscenes.length; i++){
+    exportscene = exportscenes[i]
+    const exporter = new STLExporter();
+    const result = exporter.parse(exportscene, { binary: true });
+    let filename = '';
+    
+    if (exportMeshes.length == 1) {
+       filename = 'adv3d-bulldog.stl';
+    } else {
+       filename = `adv3d-bulldog-part-${i+1}.stl`;
+    }
+
+    const blob = new Blob([result], { type: 'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.style.display = 'none';
+    link.href = url;
+    link.download = filename; 
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    URL.revokeObjectURL(url);
+
+  }
+
 }
 
 
