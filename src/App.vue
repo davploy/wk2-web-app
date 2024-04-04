@@ -60,8 +60,11 @@ let CutBodyToggleValue = ref(true)
 let SocketToggleName = ref("Socket")
 let SocketToggleValue = ref(true)
 
-let LoftsToggleName = ref("Lofts")
-let LoftsToggleValue = ref(true)
+let InnerLoftsToggleName = ref("Inner Loft")
+let InnerLoftsToggleValue = ref(true)
+
+let OuterLoftsToggleName = ref("Outer Loft")
+let OuterLoftsToggleValue = ref(true)
 
 let DimsToggleName = ref("Dims")
 let DimsToggleValue = ref(true)
@@ -308,8 +311,11 @@ with data, objects, functions etc. -->
         <Toggle :title="RingToggleName" :defaultValue="RingToggleValue"
           @update="callChildFunction($event, RingToggleName)"></Toggle>
 
-        <Toggle :title="LoftsToggleName" :defaultValue="LoftsToggleValue"
-          @update="callChildFunction($event, LoftsToggleName)"></Toggle>
+        <Toggle :title="InnerLoftsToggleName" :defaultValue="InnerLoftsToggleValue"
+          @update="callChildFunction($event, InnerLoftsToggleName)"></Toggle>
+
+        <Toggle :title="OuterLoftsToggleName" :defaultValue="OuterLoftsToggleValue"
+          @update="callChildFunction($event, OuterLoftsToggleName)"></Toggle>
 
         <Toggle :title="DimsToggleName" :defaultValue="DimsToggleValue"
           @update="callChildFunction($event, DimsToggleName)"></Toggle>
@@ -444,7 +450,7 @@ h2 {
 :root {
   --main-color: #111;
   --loader-color: #0090f0;
-  --back-color: #a5c2d6;
+  --back-color: #86b7d8;
   --time: 3s;
   --size: 3px;
 }

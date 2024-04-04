@@ -135,6 +135,11 @@ async function compute() {
           const nameData = child.userData.attributes.userStrings[0]
           const name = nameData[1]
 
+          const mat = child.material
+          mat.transparent = true
+          mat.opacity = 0.5
+          mat.side = THREE.DoubleSide
+
           if (name == "Dims") {
             const basicmat = new THREE.MeshBasicMaterial({ color: 0x000000 })
             child.material = basicmat
@@ -155,18 +160,13 @@ async function compute() {
   
             // apply three gray two sided transparent material
             exportMeshes.push(child.clone())
-
+    
+            const meshmat = child.material.clone()
+            meshmat.transparent = false
+            child.material = meshmat
 
           } 
-          
-          else {
 
-            //get child current material color and apply two side transparency
-            const mat = child.material
-            mat.transparent = true
-            mat.opacity = 0.5
-            mat.side = THREE.DoubleSide
-          }
 
         }
       }
