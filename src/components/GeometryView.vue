@@ -21,13 +21,24 @@ const loader = new Rhino3dmLoader()
 loader.setLibraryPath('https://cdn.jsdelivr.net/npm/rhino3dm@8.0.0-beta2/')
 
 
-const props = defineProps(["data", "path", "runCompute"]);
+const props = defineProps(["data", "previewData", "path", "runCompute"]);
 const emits = defineEmits(["updateMetadata"]);
 
 
 watch(() => props.runCompute, (newValue) => {
   if (newValue) {
     compute();
+  }
+})
+
+watch(() => props.previewData, (newValue) => {
+  if (newValue) {
+  console.log("previewData", newValue)
+  //iterate through previewData object and toggle geometry visibility
+    for (const [key, value] of Object.entries(newValue)) {
+      toggleGeometry(value, key)
+    }
+   
   }
 })
 
@@ -97,36 +108,16 @@ async function compute() {
 
   exportMeshes = []
 
+  for (const [key, value] of Object.entries(props.previewData)) {
+      toggleGeometry(value, key)
+    }
+
   const buffer = new Uint8Array(doc.toByteArray()).buffer;
   loader.parse(buffer, function (object) {
     ///////////////////////////////////////////////////////////////////////
     // add object graph from rhino model to three.js scene
     object.traverse((child) => {
 
-      //OPTION 1
-      // if (child.isMesh) {
-      //   //asign wireframe normal material to mesh
-      //   if (child.userData.hasOwnProperty("attributes") && child.userData.attributes.hasOwnProperty("userStrings")) {
-
-      //     //get color from userStrings
-      //     const nameData = child.userData.attributes.userStrings[0]
-      //     const name = nameData[1]
-
-      //     if (name != "Dims") {
-      //       const wiremat = new THREE.MeshNormalMaterial({ wireframe: true })
-      //       child.material = wiremat
-
-      //     }
-      //     if (name == "SplitPlanes") {
-      //       //apply three gray two sided transparent material
-      //       const transmat = new THREE.MeshBasicMaterial({ color: 0x808080, side: THREE.DoubleSide, transparent: true, opacity: 0.5 })
-      //       child.material = transmat
-
-      //     } 
-      //   }
-      // }
-
-      //OPTION 2
       if (child.isMesh) {
         //asign wireframe normal material to mesh
         if (child.userData.hasOwnProperty("attributes") && child.userData.attributes.hasOwnProperty("userStrings")) {
@@ -135,38 +126,89 @@ async function compute() {
           const nameData = child.userData.attributes.userStrings[0]
           const name = nameData[1]
 
+          //default material is gh color, transparent and double sided
           const mat = child.material
           mat.transparent = true
           mat.opacity = 0.5
           mat.side = THREE.DoubleSide
 
+          if (name == "LockBody") {
+            child.visible = props.previewData["LockBody"]
+          }
+          
+          if (name == "Socket") {
+            child.visible = props.previewData["Socket"]  
+          }
+
+          if (name == "CutBody") {
+            child.visible = props.previewData["CutBody"]  
+          }
+
+          if (name == "Ring") {
+            child.visible = props.previewData["Ring"]  
+          }
+
+          if (name == "Inner Loft") {
+            child.visible = props.previewData["Inner Loft"]  
+          }
+
+          if (name == "Outer Loft") {
+            child.visible = props.previewData["Outer Loft"]  
+          }
+
           if (name == "Dims") {
+            child.visible = props.previewData["Dims"] 
             const basicmat = new THREE.MeshBasicMaterial({ color: 0x000000 })
             child.material = basicmat
           }
-          if (name == "Socket") {
 
-            // exportGroup.add(child)
-            
-          }
           if (name == "SplitPlanes") {
-  
+            child.visible = props.previewData["SplitPlanes"] 
+
             // apply three gray two sided transparent material
             const transmat = new THREE.MeshBasicMaterial({ color: 0x808080, side: THREE.DoubleSide, transparent: true, opacity: 0.5 })
             child.material = transmat
 
           } 
-          if (name == "SingleMesh" ||  name == "LowerMesh" || name == "UpperMesh" ) {
-  
-            // apply three gray two sided transparent material
-            exportMeshes.push(child.clone())
-    
+
+          if (name == "SingleMesh") {
+            child.visible = props.previewData["SingleMesh"] 
+
+            // apply solid material
             const meshmat = child.material.clone()
             meshmat.transparent = false
             child.material = meshmat
 
+            //clone to export meshes
+            exportMeshes.push(child.clone())
+
           } 
 
+          if (name == "LowerMesh") {
+            child.visible = props.previewData["LowerMesh"] 
+
+            // apply solid material
+            const meshmat = child.material.clone()
+            meshmat.transparent = false
+            child.material = meshmat
+
+            //clone to export meshes
+            exportMeshes.push(child.clone())
+
+          }
+
+          if (name == "UpperMesh") {
+            child.visible = props.previewData["UpperMesh"] 
+
+            // apply solid material
+            const meshmat = child.material.clone()
+            meshmat.transparent = false
+            child.material = meshmat
+
+            //clone to export meshes
+            exportMeshes.push(child.clone())
+
+          }
 
         }
       }
@@ -199,6 +241,7 @@ async function compute() {
 
     console.log("Compute done")
   });
+  
 }
 
 

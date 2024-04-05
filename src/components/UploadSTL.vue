@@ -16,6 +16,7 @@
 import { ref } from 'vue';
 import { base64ByteArray } from "@/scripts/compute.js";
 
+
 let uploadDoc = ref(null);
 
 const emits = defineEmits(['encodedStl']);

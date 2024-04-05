@@ -1,6 +1,6 @@
 <script setup>
 
-import { ref, computed } from "vue";
+import { ref, reactive, computed } from "vue";
 
 import Header from "./components/Header.vue"
 import GeometryView from "./components/GeometryView.vue"
@@ -47,6 +47,7 @@ let ToggleRunDendroName = ref("Run Dendro")
 let ToggleRunDendroValue = ref(false)
 
 
+
 // Toggle previews
 let LockBodyToggleName = ref("LockBody")
 let LockBodyToggleValue = ref(true)
@@ -82,7 +83,6 @@ let UpperMeshToggleName = ref("UpperMesh")
 let UpperMeshToggleValue = ref(true)
 
 
-
 // Object to hold the toggle states
 const toggleValues = ref({});
 
@@ -97,12 +97,12 @@ let metadata = ref([])
 let compute = ref(false)
 const childRef = ref(null)
 
-// Modified to accept and pass an additional 'name' argument
-const callChildFunction = (show, geoName) => {
-  if (childRef.value) {
-    childRef.value.toggleGeometry(show, geoName);
-  }
-};
+// // Modified to accept and pass an additional 'name' argument
+// const callChildFunction = (show, geoName) => {
+//   if (childRef.value) {
+//     childRef.value.toggleGeometry(show, geoName);
+//   }
+// };
 
 
 function updateValue(newValue, parameterName) {
@@ -144,10 +144,8 @@ function updateToggleValue(id, value) {
 
 }
 
-// Function to update the state based on toggle component
-function updateTogglePreviewValue(id, value) {
-  toggleValues[id] = value;
 
+function updatePreviewValue(id, value) {
 
   if (id === LockBodyToggleName.value) {
     LockBodyToggleValue.value = value
@@ -161,8 +159,11 @@ function updateTogglePreviewValue(id, value) {
   else if (id === SocketToggleName.value) {
     SocketToggleValue.value = value
   }
-  else if (id === LoftsToggleName.value) {
-    LoftsToggleValue.value = value
+  else if (id === InnerLoftsToggleName.value) {
+    InnerLoftsToggleValue.value = value
+  }
+  else if (id === OuterLoftsToggleName.value) {
+    OuterLoftsToggleValue.value = value
   }
   else if (id === DimsToggleName.value) {
     DimsToggleValue.value = value
@@ -180,11 +181,9 @@ function updateTogglePreviewValue(id, value) {
     UpperMeshToggleValue.value = value
   }
 
-  console.log(id, value)
-  callChildFunction(id, value)
-
 
 }
+
 
 function updateStlData(newData) {
   encodedFile.value = newData
@@ -229,6 +228,26 @@ const computeData = computed(() => {
   };
   return data
 })
+
+const previewData = computed(() => {
+  data = {
+    [LockBodyToggleName.value]: LockBodyToggleValue.value,
+    [RingToggleName.value]: RingToggleValue.value,
+    [CutBodyToggleName.value]: CutBodyToggleValue.value,
+    [SocketToggleName.value]: SocketToggleValue.value,
+    [InnerLoftsToggleName.value]: InnerLoftsToggleValue.value,
+    [OuterLoftsToggleName.value]: OuterLoftsToggleValue.value,
+    [DimsToggleName.value]: DimsToggleValue.value,
+    [SplitPlanesToggleName.value]: SplitPlanesToggleValue.value,
+    [SingleMeshToggleName.value]: SingleMeshToggleValue.value,
+    [LowerMeshToggleName.value]: LowerMeshToggleValue.value,
+    [UpperMeshToggleName.value]: UpperMeshToggleValue.value
+
+  };
+
+  return data
+})
+
 
 const loader = ref(false)
 
@@ -280,6 +299,7 @@ with data, objects, functions etc. -->
         <SliderInput :title="VoxelSizeName" :min="0" :max="1" :step=".001" :val="VoxelSizeValue" @update="updateValue">
         </SliderInput>
 
+
         <ToggleSwitch :title="ToggleFlipName" :defaultValue="ToggleFlipValue"
           @update="updateToggleValue(ToggleFlipName, $event)" />
         <ToggleSwitch :title="ToggleSplitName" :defaultValue="ToggleSplitValue"
@@ -300,37 +320,37 @@ with data, objects, functions etc. -->
         <h2>Previews</h2>
 
         <Toggle title="Lock Body" :defaultValue="LockBodyToggleValue"
-          @update="callChildFunction($event, LockBodyToggleName)"></Toggle>
+          @update="updatePreviewValue(LockBodyToggleName, $event )"></Toggle>
 
         <Toggle :title="SocketToggleName" :defaultValue="SocketToggleValue"
-          @update="callChildFunction($event, SocketToggleName)"></Toggle>
+          @update="updatePreviewValue(SocketToggleName, $event)"></Toggle>
 
         <Toggle :title="CutBodyToggleName" :defaultValue="CutBodyToggleValue"
-          @update="callChildFunction($event, CutBodyToggleName)"></Toggle>
+          @update="updatePreviewValue(CutBodyToggleName, $event )"></Toggle>
 
         <Toggle :title="RingToggleName" :defaultValue="RingToggleValue"
-          @update="callChildFunction($event, RingToggleName)"></Toggle>
+          @update="updatePreviewValue(RingToggleName, $event )"></Toggle>
 
         <Toggle :title="InnerLoftsToggleName" :defaultValue="InnerLoftsToggleValue"
-          @update="callChildFunction($event, InnerLoftsToggleName)"></Toggle>
+          @update="updatePreviewValue(InnerLoftsToggleName, $event)"></Toggle>
 
         <Toggle :title="OuterLoftsToggleName" :defaultValue="OuterLoftsToggleValue"
-          @update="callChildFunction($event, OuterLoftsToggleName)"></Toggle>
+          @update="updatePreviewValue(OuterLoftsToggleName, $event )"></Toggle>
 
         <Toggle :title="DimsToggleName" :defaultValue="DimsToggleValue"
-          @update="callChildFunction($event, DimsToggleName)"></Toggle>
+          @update="updatePreviewValue(DimsToggleName, $event )"></Toggle>
 
         <Toggle :title="SplitPlanesToggleName" :defaultValue="SplitPlanesToggleValue"
-          @update="callChildFunction($event, SplitPlanesToggleName)"></Toggle>
+          @update="updatePreviewValue(SplitPlanesToggleName, $event )"></Toggle>
 
         <Toggle :title="SingleMeshToggleName" :defaultValue="SingleMeshToggleValue"
-          @update="callChildFunction($event, SingleMeshToggleName)"></Toggle>
+          @update="updatePreviewValue(SingleMeshToggleName, $event )"></Toggle>
 
         <Toggle :title="LowerMeshToggleName" :defaultValue="LowerMeshToggleValue"
-          @update="callChildFunction($event, LowerMeshToggleName)"></Toggle>
+          @update="updatePreviewValue(LowerMeshToggleName, $event )"></Toggle>
 
         <Toggle :title="UpperMeshToggleName" :defaultValue="UpperMeshToggleValue"
-          @update="callChildFunction($event, UpperMeshToggleName)"></Toggle>
+          @update="updatePreviewValue(UpperMeshToggleName, $event )"></Toggle>
 
 
 
@@ -349,7 +369,7 @@ with data, objects, functions etc. -->
     <div id="viewer" class="container">
       <div v-show="store.computing"  class="loader__element" ></div>
 
-      <GeometryView :data="computeData" :path="path" :runCompute="compute" @updateMetadata="receiveMetedata"
+      <GeometryView :data="computeData" :previewData = "previewData" :path="path" :runCompute="compute" @updateMetadata="receiveMetedata"
         ref="childRef" />
 
     </div>
