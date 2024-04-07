@@ -227,9 +227,6 @@ async function compute() {
 
       if (child.isLine) {
 
-
-        console.log(child)
-
         //assign black color to output lines
         const linemat = new THREE.LineBasicMaterial({ color: 0x000000 })
         child.material = linemat

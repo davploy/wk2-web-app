@@ -1,7 +1,6 @@
 <script setup>
 
-import { ref, reactive, computed } from "vue";
-
+import { ref, computed } from "vue";
 import Header from "./components/Header.vue"
 import GeometryView from "./components/GeometryView.vue"
 import SliderInput from "./components/SliderInput.vue"
@@ -15,6 +14,7 @@ import { store } from "./stores/storeSingletons"
 
 //import Grasshopper definition for assets
 import def from './assets/240405_bulldog_metadata.gh' 
+
 
 // Slider inputs
 let SocketThicknessName = ref("Socket Thickness")
@@ -97,14 +97,7 @@ let metadata = ref([])
 let compute = ref(false)
 const childRef = ref(null)
 
-// // Modified to accept and pass an additional 'name' argument
-// const callChildFunction = (show, geoName) => {
-//   if (childRef.value) {
-//     childRef.value.toggleGeometry(show, geoName);
-//   }
-// };
-
-
+// update Input Values
 function updateValue(newValue, parameterName) {
   if (parameterName === SocketThicknessName.value) {
     SocketThicknessValue.value = newValue
@@ -121,13 +114,12 @@ function updateValue(newValue, parameterName) {
     VoxelSizeValue.value = newValue
   }
 
-  // console.log( parameterName + " : " + newValue)
 }
 
 
 
 
-// Function to update the state based on toggle component
+// update Toggle  Values
 function updateToggleValue(id, value) {
   toggleValues[id] = value;
 
@@ -144,7 +136,7 @@ function updateToggleValue(id, value) {
 
 }
 
-
+// update Preview  Values
 function updatePreviewValue(id, value) {
 
   if (id === LockBodyToggleName.value) {
@@ -184,7 +176,7 @@ function updatePreviewValue(id, value) {
 
 }
 
-
+// update STL Data
 function updateStlData(newData) {
   encodedFile.value = newData
   isButtonDisabled.value = false
@@ -211,7 +203,7 @@ const downloadSTL = () => {
   }
 };
 
-// a computed ref. Vue will keep track of this and update it
+// compute ref of data to pass to compute
 const computeData = computed(() => {
   data = {
     ["encodedFile"]: encodedFile.value,
@@ -229,6 +221,7 @@ const computeData = computed(() => {
   return data
 })
 
+// compute ref of data to preview
 const previewData = computed(() => {
   data = {
     [LockBodyToggleName.value]: LockBodyToggleValue.value,
@@ -249,8 +242,6 @@ const previewData = computed(() => {
 })
 
 
-const loader = ref(false)
-
 </script>
 
 <!-- Template is a HTML-based syntax that allows you to bind the rendered DOM elements
@@ -261,24 +252,21 @@ with data, objects, functions etc. -->
 
   <div id="content">
 
-
-
     <div id="sidebar" class="container">
       <h2>Bulldog</h2>
 
-
-      <p><!-- enter a description here  --></p>
+      <p><!-- enter a description  of the app here  --></p>
 
       <hr>
 
       <div id="Inputs">
         <h2>Inputs</h2>
 
-        <!-- Input File -->
+        <!-- Input File component -->
         <UploadSTL @encodedStl="updateStlData" />
 
       
-        <!-- Input Sliders -->
+        <!-- Input Sliders components -->
         <SliderInput 
         :title="SocketThicknessName" 
         :min="0" 
@@ -333,7 +321,7 @@ with data, objects, functions etc. -->
         @update="updateValue">
         </SliderInput>
 
-        <!-- Input Switches -->
+        <!-- Input Switches components-->
         <ToggleSwitch :title="ToggleFlipName" :defaultValue="ToggleFlipValue"
           @update="updateToggleValue(ToggleFlipName, $event)" />
         <ToggleSwitch :title="ToggleSplitName" :defaultValue="ToggleSplitValue"
@@ -341,7 +329,7 @@ with data, objects, functions etc. -->
         <ToggleSwitch :title="ToggleRunDendroName" :defaultValue="ToggleRunDendroValue"
           @update="updateToggleValue(ToggleRunDendroName, $event)" />
 
-
+        <!-- Compute Button component-->
         <ComputeButton title="Compute" @click="runCompute" :isDisabled="isButtonDisabled" />
 
       </div>
@@ -389,14 +377,11 @@ with data, objects, functions etc. -->
         </div>
 
 
-
-
-
-
       </div>
 
       <hr>
 
+      <!-- download STL button component -->
       <DownloadButton title="Download STL" @click="downloadSTL" />
 
     </div>
@@ -404,6 +389,7 @@ with data, objects, functions etc. -->
     <div id="viewer" class="container">
       <div v-show="store.computing"  class="loader__element" ></div>
 
+      <!-- GeometryView component  -->
       <GeometryView :data="computeData" :previewData = "previewData" :path="path" :runCompute="compute" @updateMetadata="receiveMetedata"
         ref="childRef" />
 
@@ -412,7 +398,7 @@ with data, objects, functions etc. -->
 
 </template>
 
-<!-- Style is for CSS styling -->
+
 <style>
 #app {
   font-family: Avenir, Helvetica, Arial, sans-serif;
@@ -426,7 +412,6 @@ with data, objects, functions etc. -->
 }
 
 
-
 h2 {
   font-size: 1.125rem;
   font-weight: 600;
@@ -434,14 +419,12 @@ h2 {
 }
 
 #content {
-
   display: flex;
   height: calc(100vh - 71px);
 
 }
 
 #sidebar {
-
   width: 340px;
   padding: 10px;
   margin: 5px;
@@ -456,8 +439,8 @@ h2 {
 #dendro-outputs {
   background-color: #f3f3f3;
 }
-.container {
 
+.container {
   border-style: dotted;
   border-width: 1px;
   margin: 5px;
@@ -481,11 +464,7 @@ h2 {
   background: #b0b0b0;
 }
 
-
-
-
 .metadata {
-
   margin-top: 30px;
   padding: 5px;
   background-color: #ffffff;
@@ -498,7 +477,6 @@ h2 {
 }
 
 #previews {
-
   margin-top: 20px;
 }
 
@@ -506,8 +484,8 @@ h2 {
 
 :root {
   --main-color: #111;
-  --loader-color: #0090f0;
-  --back-color: #86b7d8;
+  --loader-color: #0db5f1;
+  --back-color: #ceeaf4;
   --time: 3s;
   --size: 3px;
 }
