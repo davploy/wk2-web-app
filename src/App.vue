@@ -6,15 +6,15 @@ import Header from "./components/Header.vue"
 import GeometryView from "./components/GeometryView.vue"
 import SliderInput from "./components/SliderInput.vue"
 import ToggleInput from "./components/ToggleInput.vue"
-import Toggle from "./components/Toggle.vue"
+import TogglePreview from "./components/TogglePreview.vue"
 import ToggleSwitch from "./components/ToggleSwitch.vue"
 import ComputeButton from "./components/ComputeButton.vue"
 import DownloadButton from "./components/DownloadButton.vue"
 import UploadSTL from "./components/UploadSTL.vue"
 import { store } from "./stores/storeSingletons"
 
-import def from './assets/240320_bulldog_metadata.gh' //import Grasshopper definition for assets
-
+//import Grasshopper definition for assets
+import def from './assets/240405_bulldog_metadata.gh' 
 
 // Slider inputs
 let SocketThicknessName = ref("Socket Thickness")
@@ -49,13 +49,13 @@ let ToggleRunDendroValue = ref(false)
 
 
 // Toggle previews
-let LockBodyToggleName = ref("LockBody")
+let LockBodyToggleName = ref("Lock Body")
 let LockBodyToggleValue = ref(true)
 
 let RingToggleName = ref("Ring")
 let RingToggleValue = ref(true)
 
-let CutBodyToggleName = ref("CutBody")
+let CutBodyToggleName = ref("Cut Body")
 let CutBodyToggleValue = ref(true)
 
 let SocketToggleName = ref("Socket")
@@ -70,16 +70,16 @@ let OuterLoftsToggleValue = ref(true)
 let DimsToggleName = ref("Dims")
 let DimsToggleValue = ref(true)
 
-let SplitPlanesToggleName = ref("SplitPlanes")
+let SplitPlanesToggleName = ref("Split Planes")
 let SplitPlanesToggleValue = ref(true)
 
-let SingleMeshToggleName = ref("SingleMesh")
+let SingleMeshToggleName = ref("Single Mesh")
 let SingleMeshToggleValue = ref(true)
 
-let LowerMeshToggleName = ref("LowerMesh")
+let LowerMeshToggleName = ref("Lower Mesh")
 let LowerMeshToggleValue = ref(true)
 
-let UpperMeshToggleName = ref("UpperMesh")
+let UpperMeshToggleName = ref("Upper Mesh")
 let UpperMeshToggleValue = ref(true)
 
 
@@ -274,32 +274,66 @@ with data, objects, functions etc. -->
       <div id="Inputs">
         <h2>Inputs</h2>
 
+        <!-- Input File -->
         <UploadSTL @encodedStl="updateStlData" />
 
-        <!-- <div>
-        <button @click="callChildFunction(true, 'TrueName')">Call Child Function with True</button>
-        <button @click="callChildFunction(false, 'FalseName')">Call Child Function with False</button>
-        </div> -->
-
-        <SliderInput :title="SocketThicknessName" :min=".1" :max="10" :step=".1" :val="SocketThicknessValue"
-          @update="updateValue"></SliderInput>
-
-        <SliderInput :title="OuterLoftPosName" :min=".1" :max="10" :step=".1" :val="OuterLoftPosValue"
-          @update="updateValue"></SliderInput>
-
-        <SliderInput :title="InnerLoftPosName" :min=".1" :max="100" :step=".001" :val="InnerLoftPosValue"
-          @update="updateValue"></SliderInput>
-
-        <SliderInput :title="SplitPlaneName" :min="0" :max="500" :step="1" :val="SplitPlaneValue" @update="updateValue">
+      
+        <!-- Input Sliders -->
+        <SliderInput 
+        :title="SocketThicknessName" 
+        :min="0" 
+        :max="5" 
+        :step=".1" 
+        :val="SocketThicknessValue"
+        @update="updateValue">
         </SliderInput>
 
-        <SliderInput :title="TongueLengthName" :min="0" :max="100" :step="1" :val="TongueLengthValue"
-          @update="updateValue"></SliderInput>
-
-        <SliderInput :title="VoxelSizeName" :min="0" :max="1" :step=".001" :val="VoxelSizeValue" @update="updateValue">
+        <SliderInput 
+        :title="OuterLoftPosName" 
+        :min="0" 
+        :max="500" 
+        :step="1" 
+        :val="OuterLoftPosValue"  
+        @update="updateValue">
         </SliderInput>
 
+        <SliderInput 
+        :title="InnerLoftPosName" 
+        :min="0" 
+        :max="500" 
+        :step="1" 
+        :val="InnerLoftPosValue"
+        @update="updateValue">
+        </SliderInput>
 
+        <SliderInput 
+        :title="SplitPlaneName" 
+        :min="0" 
+        :max="500" 
+        :step="1" 
+        :val="SplitPlaneValue" 
+        @update="updateValue">
+        </SliderInput>
+
+        <SliderInput 
+        :title="TongueLengthName" 
+        :min="0" 
+        :max="50" 
+        :step="1" 
+        :val="TongueLengthValue"
+        @update="updateValue">
+        </SliderInput>
+
+        <SliderInput 
+        :title="VoxelSizeName" 
+        :min="0" 
+        :max="1" 
+        :step=".001" 
+        :val="VoxelSizeValue" 
+        @update="updateValue">
+        </SliderInput>
+
+        <!-- Input Switches -->
         <ToggleSwitch :title="ToggleFlipName" :defaultValue="ToggleFlipValue"
           @update="updateToggleValue(ToggleFlipName, $event)" />
         <ToggleSwitch :title="ToggleSplitName" :defaultValue="ToggleSplitValue"
@@ -319,39 +353,40 @@ with data, objects, functions etc. -->
       <div id="previews">
         <h2>Previews</h2>
 
-        <Toggle title="Lock Body" :defaultValue="LockBodyToggleValue"
-          @update="updatePreviewValue(LockBodyToggleName, $event )"></Toggle>
+        <TogglePreview :title="LockBodyToggleName" :defaultValue="LockBodyToggleValue"
+          @update="updatePreviewValue(LockBodyToggleName, $event )"></TogglePreview>
 
-        <Toggle :title="SocketToggleName" :defaultValue="SocketToggleValue"
-          @update="updatePreviewValue(SocketToggleName, $event)"></Toggle>
+        <TogglePreview :title="SocketToggleName" :defaultValue="SocketToggleValue"
+          @update="updatePreviewValue(SocketToggleName, $event)"></TogglePreview>
 
-        <Toggle :title="CutBodyToggleName" :defaultValue="CutBodyToggleValue"
-          @update="updatePreviewValue(CutBodyToggleName, $event )"></Toggle>
+        <TogglePreview :title="CutBodyToggleName" :defaultValue="CutBodyToggleValue"
+          @update="updatePreviewValue(CutBodyToggleName, $event )"></TogglePreview>
 
-        <Toggle :title="RingToggleName" :defaultValue="RingToggleValue"
-          @update="updatePreviewValue(RingToggleName, $event )"></Toggle>
+        <TogglePreview :title="RingToggleName" :defaultValue="RingToggleValue"
+          @update="updatePreviewValue(RingToggleName, $event )"></TogglePreview>
 
-        <Toggle :title="InnerLoftsToggleName" :defaultValue="InnerLoftsToggleValue"
-          @update="updatePreviewValue(InnerLoftsToggleName, $event)"></Toggle>
+        <TogglePreview :title="InnerLoftsToggleName" :defaultValue="InnerLoftsToggleValue"
+          @update="updatePreviewValue(InnerLoftsToggleName, $event)"></TogglePreview>
 
-        <Toggle :title="OuterLoftsToggleName" :defaultValue="OuterLoftsToggleValue"
-          @update="updatePreviewValue(OuterLoftsToggleName, $event )"></Toggle>
+        <TogglePreview :title="OuterLoftsToggleName" :defaultValue="OuterLoftsToggleValue"
+          @update="updatePreviewValue(OuterLoftsToggleName, $event )"></TogglePreview>
 
-        <Toggle :title="DimsToggleName" :defaultValue="DimsToggleValue"
-          @update="updatePreviewValue(DimsToggleName, $event )"></Toggle>
+        <TogglePreview :title="DimsToggleName" :defaultValue="DimsToggleValue"
+          @update="updatePreviewValue(DimsToggleName, $event )"></TogglePreview>
 
-        <Toggle :title="SplitPlanesToggleName" :defaultValue="SplitPlanesToggleValue"
-          @update="updatePreviewValue(SplitPlanesToggleName, $event )"></Toggle>
+        <TogglePreview :title="SplitPlanesToggleName" :defaultValue="SplitPlanesToggleValue"
+          @update="updatePreviewValue(SplitPlanesToggleName, $event )"></TogglePreview>
 
-        <Toggle :title="SingleMeshToggleName" :defaultValue="SingleMeshToggleValue"
-          @update="updatePreviewValue(SingleMeshToggleName, $event )"></Toggle>
+        <div id="dendro-outputs">
+        <TogglePreview :title="SingleMeshToggleName" :defaultValue="SingleMeshToggleValue"
+          @update="updatePreviewValue(SingleMeshToggleName, $event )"></TogglePreview>
 
-        <Toggle :title="LowerMeshToggleName" :defaultValue="LowerMeshToggleValue"
-          @update="updatePreviewValue(LowerMeshToggleName, $event )"></Toggle>
+        <TogglePreview :title="LowerMeshToggleName" :defaultValue="LowerMeshToggleValue"
+          @update="updatePreviewValue(LowerMeshToggleName, $event )"></TogglePreview>
 
-        <Toggle :title="UpperMeshToggleName" :defaultValue="UpperMeshToggleValue"
-          @update="updatePreviewValue(UpperMeshToggleName, $event )"></Toggle>
-
+        <TogglePreview :title="UpperMeshToggleName" :defaultValue="UpperMeshToggleValue"
+          @update="updatePreviewValue(UpperMeshToggleName, $event )"></TogglePreview>
+        </div>
 
 
 
@@ -418,7 +453,9 @@ h2 {
 
 }
 
-
+#dendro-outputs {
+  background-color: #f3f3f3;
+}
 .container {
 
   border-style: dotted;

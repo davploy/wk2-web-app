@@ -93,7 +93,15 @@ function init() {
 // this function runs Compute
 async function compute() {
   console.log("Runnning compute... \ndata sent: ", props.data)
+  
+  //check if there's a an uploaded STl file
+  if(props.data.encodedFile == null){
+    alert("Please upload an STL file!")
+    return
+  }
+
   const doc = await runCompute(props.data, props.path)
+  
 
   if (doc.metadata) {
     emits("updateMetadata", doc.metadata);
@@ -132,16 +140,16 @@ async function compute() {
           mat.opacity = 0.5
           mat.side = THREE.DoubleSide
 
-          if (name == "LockBody") {
-            child.visible = props.previewData["LockBody"]
+          if (name == "Lock Body") {
+            child.visible = props.previewData["Lock Body"]
           }
           
           if (name == "Socket") {
             child.visible = props.previewData["Socket"]  
           }
 
-          if (name == "CutBody") {
-            child.visible = props.previewData["CutBody"]  
+          if (name == "Cut Body") {
+            child.visible = props.previewData["Cut Body"]  
           }
 
           if (name == "Ring") {
@@ -159,11 +167,14 @@ async function compute() {
           if (name == "Dims") {
             child.visible = props.previewData["Dims"] 
             const basicmat = new THREE.MeshBasicMaterial({ color: 0x000000 })
+            basicmat.side = THREE.DoubleSide
             child.material = basicmat
+            
+
           }
 
-          if (name == "SplitPlanes") {
-            child.visible = props.previewData["SplitPlanes"] 
+          if (name == "Split Planes") {
+            child.visible = props.previewData["Split Planes"] 
 
             // apply three gray two sided transparent material
             const transmat = new THREE.MeshBasicMaterial({ color: 0x808080, side: THREE.DoubleSide, transparent: true, opacity: 0.5 })
@@ -171,8 +182,8 @@ async function compute() {
 
           } 
 
-          if (name == "SingleMesh") {
-            child.visible = props.previewData["SingleMesh"] 
+          if (name == "Single Mesh") {
+            child.visible = props.previewData["Single Mesh"] 
 
             // apply solid material
             const meshmat = child.material.clone()
@@ -184,8 +195,8 @@ async function compute() {
 
           } 
 
-          if (name == "LowerMesh") {
-            child.visible = props.previewData["LowerMesh"] 
+          if (name == "Lower Mesh") {
+            child.visible = props.previewData["Lower Mesh"] 
 
             // apply solid material
             const meshmat = child.material.clone()
@@ -197,8 +208,8 @@ async function compute() {
 
           }
 
-          if (name == "UpperMesh") {
-            child.visible = props.previewData["UpperMesh"] 
+          if (name == "Upper Mesh") {
+            child.visible = props.previewData["Upper Mesh"] 
 
             // apply solid material
             const meshmat = child.material.clone()
@@ -216,7 +227,10 @@ async function compute() {
 
       if (child.isLine) {
 
-        //asssing black colr to lines
+
+        console.log(child)
+
+        //assign black color to output lines
         const linemat = new THREE.LineBasicMaterial({ color: 0x000000 })
         child.material = linemat
 
@@ -224,7 +238,6 @@ async function compute() {
 
 
     })
-
 
 
 
@@ -248,7 +261,6 @@ async function compute() {
 
 // toggle geometry visibility
 function toggleGeometry(show, geoName) {
-  // console.log("toggling geometry")
 
 
   //traverse the scene. check for attribues and remove objects that are name mesh
@@ -274,8 +286,7 @@ function toggleGeometry(show, geoName) {
 
 // for controls update
 function animate() {
-  // https://developer.mozilla.org/en-US/docs/Web/API/window/requestAnimationFrame
-  // native Javascript function that tells your browser you are animating!
+
   requestAnimationFrame(animate);
   controls.update();
 
@@ -298,9 +309,8 @@ function onWindowResize() {
 
 }
 
-/**
- * Helper function that behaves like rhino's "zoom to selection", but for three.js!
- */
+
+ // Helper function that behaves like rhino's "zoom to selection", but for three.js!
 function zoomCameraToSelection(camera, controls, selection, fitOffset = 1.1) {
 
   const box = new THREE.Box3();
@@ -334,7 +344,7 @@ function zoomCameraToSelection(camera, controls, selection, fitOffset = 1.1) {
 
 }
 
-
+//function to download stl files
 function downloadStl() {
 
   console.log("exportMeshes", exportMeshes)

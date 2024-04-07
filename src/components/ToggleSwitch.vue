@@ -78,11 +78,11 @@ function toggle() {
 }
 
 input:checked + .slider {
-  background-color: #2196F3;
+  background-color: #454545;
 }
 
 input:focus + .slider {
-  box-shadow: 0 0 1px #2196F3;
+  box-shadow: 0 0 1px #454545;
 }
 
 input:checked + .slider:before {

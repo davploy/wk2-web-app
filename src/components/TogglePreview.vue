@@ -1,6 +1,6 @@
 <template>
   <div>
-    <button @click="toggle">{{ isToggled ? 'On' : 'Off' }}</button>
+    <button :class="{ 'button-on': isToggled, 'button-off': !isToggled }"  @click="toggle">{{ isToggled ? 'On' : 'Off' }}</button>
     <span>  &nbsp {{ title }}</span>
   </div>
 </template>
@@ -29,3 +29,14 @@ function toggle() {
   emit('update', isToggled.value); // Emit the toggle state
 }
 </script>
+
+<style scoped>
+.button-on {
+  color: white; /* Text color */
+}
+
+.button-off {
+  background-color: #ccc; /* Color when toggled off */
+  color: white; /* Text color */
+}
+</style>
