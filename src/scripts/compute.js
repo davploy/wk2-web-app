@@ -2,32 +2,19 @@ import rhino3dm from "https://cdn.jsdelivr.net/npm/rhino3dm@8.0.0-beta2/rhino3dm
 import RhinoCompute from "compute-rhino3d"
 import { store } from "../stores/storeSingletons"
 
-// RhinoCompute.url = "http://localhost:8081/" //if debugging locally.
 
-// If accessing the compute server from a remote domain, you will need to enable CORS.
-RhinoCompute.url = "https://compute.adv3dinc.com/"
-RhinoCompute.apiKey = "adv3dincCompute" 
-
-
-let rhino, doc, res
-
-
+let rhino, doc
 
 async function runCompute(data, path) {
 
   store.computing = true;
+
   let def = await loadGH(path);
 
-    
+
   let ghdata = {}
-  // ghdata.definition = def
-  // convert def to string
+
   ghdata.definition = base64ByteArray(def)
-  //log type of def
-  console.log(typeof ghdata.definition)  
-
-
-  //log type of data
   ghdata.inputs = data
 
   const request = {
@@ -39,48 +26,44 @@ async function runCompute(data, path) {
   console.log(request)
   let headers = null
 
-  const response = await fetch('http://localhost:3000/solve', request)
-
-  console.log(response)
-
-  // try {
-  //   const response = await fetch('http://localhost:3000/solve', request)
-
-  //   console.log(response)
-
-  //   if(!response.ok)
-  //     throw new Error(response.statusText)
-      
-  //   headers = response.headers.get('server-timing')
-  //   const responseJson = await response.json()
-
-  //   collectResults(responseJson)
-
-  //   // Request finished. Do processing here.
-  //   let t1 = performance.now()
-  //   const computeSolveTime = t1 - timeComputeStart
   
-  //   console.log(`  ${Math.round(computeSolveTime)} ms: appserver request`)
+  try {
+    const startTime = performance.now();
+    const response = await fetch('http://localhost:3000/solve', request)
+
+
+    if(!response.ok)
+      throw new Error(response.statusText)
+      
+    headers = response.headers.get('server-timing')
+    const responseJson = await response.json()
+
+
+
+    doc = createDoc(responseJson);
+
+    //downlod 3dm model, optionally
+    //download(doc)
+    store.computing = false;
+
+    // // Save end time
+    const endTime = performance.now();
+  
+    // Calculate the duration in milliseconds
+    const duration = (endTime - startTime) / 1000;
+    // Log the duration to the console
+    console.log(`Gh script: ${duration.toFixed(3)} seconds`);
+  
+    return doc;
+  
  
 
-  // } catch(error) {
-  //   console.error(error)
-  // }
+  } catch(error) {
 
-
-
-
-  
-  // let def = await loadGH(path);
-  // res = await compute(def, data);
-  // doc = createDoc(res);
-
-  // //downlod 3dm model, optionally
-  // //download(doc)
-  // store.computing = false;
-  // return doc;
-
-
+    store.computing = false;
+    alert("Compute failed")
+    console.error(error)
+  }
 }
 
 async function loadRhino() {
@@ -103,11 +86,8 @@ async function loadGH(definitionPath) {
 }
 
 async function compute(definition, definitionInputs) {
-  // Save start time
 
-  // console.log(definition)
-  // console.log(definitionInputs)
-
+  
   const startTime = performance.now();
 
   const trees = [];
