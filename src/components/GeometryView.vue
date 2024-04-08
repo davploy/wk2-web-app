@@ -125,14 +125,18 @@ async function compute() {
     ///////////////////////////////////////////////////////////////////////
     // add object graph from rhino model to three.js scene
     object.traverse((child) => {
+      let name
 
+      if (child.userData.hasOwnProperty("attributes") && child.userData.attributes.hasOwnProperty("userStrings")) {
+      {
+      //get color from userStrings
+      const nameData = child.userData.attributes.userStrings[0]
+      name = nameData[1]
+      }
+      
       if (child.isMesh) {
         //asign wireframe normal material to mesh
-        if (child.userData.hasOwnProperty("attributes") && child.userData.attributes.hasOwnProperty("userStrings")) {
 
-          //get color from userStrings
-          const nameData = child.userData.attributes.userStrings[0]
-          const name = nameData[1]
 
           //default material is gh color, transparent and double sided
           const mat = child.material
@@ -227,9 +231,15 @@ async function compute() {
 
       if (child.isLine) {
 
-        //assign black color to output lines
-        const linemat = new THREE.LineBasicMaterial({ color: 0x000000 })
-        child.material = linemat
+        if (name == "Dims") {
+            child.visible = props.previewData["Dims"] 
+          //assign black color to output lines
+          const linemat = new THREE.LineBasicMaterial({ color: 0x000000 })
+          child.material = linemat
+            
+
+          }
+
 
       }
 
