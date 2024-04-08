@@ -33,7 +33,7 @@ let TongueLengthName = ref("Tongue Length")
 let TongueLengthValue = ref(10)
 
 let VoxelSizeName = ref("Voxel Size")
-let VoxelSizeValue = ref(0.500)
+let VoxelSizeValue = ref(0.50)
 
 
 // Toggle inputs
@@ -316,7 +316,7 @@ with data, objects, functions etc. -->
         :title="VoxelSizeName" 
         :min="0" 
         :max="1" 
-        :step=".001" 
+        :step=".01" 
         :val="VoxelSizeValue" 
         @update="updateValue">
         </SliderInput>
