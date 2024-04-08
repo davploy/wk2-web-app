@@ -11,37 +11,24 @@ RhinoCompute.apiKey = "adv3dincCompute"
 
 let rhino, doc, res
 
-async function runComputeURL(data, path) {
-
-  
-  store.computing = true;
-  let def = await loadGH(path);
-  res = await compute(def, data);
-  doc = createDoc(res);
-
-  //downlod 3dm model, optionally
-  //download(doc)
-  store.computing = false;
-  return doc;
-}
-
 
 
 async function runCompute(data, path) {
 
   store.computing = true;
+  let def = await loadGH(path);
 
-  //get filename from path
- const filenameSplit = path.split("/")
- //get the last item from filernameSplit
- const filename = filenameSplit[filenameSplit.length - 1]
     
   let ghdata = {}
-  ghdata.definition = filename
+  // ghdata.definition = def
+  // convert def to string
+  ghdata.definition = base64ByteArray(def)
+  //log type of def
+  console.log(typeof ghdata.definition)  
 
+
+  //log type of data
   ghdata.inputs = data
-
-  const stringifieddata = JSON.stringify(ghdata)
 
   const request = {
     'method':'POST',
@@ -52,50 +39,48 @@ async function runCompute(data, path) {
   console.log(request)
   let headers = null
 
-  try {
-    const response = await fetch('http://localhost:3000/solve', request)
+  const response = await fetch('http://localhost:3000/solve', request)
 
-    console.log(response)
+  console.log(response)
 
-    if(!response.ok)
-      throw new Error(response.statusText)
+  // try {
+  //   const response = await fetch('http://localhost:3000/solve', request)
+
+  //   console.log(response)
+
+  //   if(!response.ok)
+  //     throw new Error(response.statusText)
       
-    headers = response.headers.get('server-timing')
-    const responseJson = await response.json()
+  //   headers = response.headers.get('server-timing')
+  //   const responseJson = await response.json()
 
-    collectResults(responseJson)
+  //   collectResults(responseJson)
 
-    // Request finished. Do processing here.
-    let t1 = performance.now()
-    const computeSolveTime = t1 - timeComputeStart
+  //   // Request finished. Do processing here.
+  //   let t1 = performance.now()
+  //   const computeSolveTime = t1 - timeComputeStart
   
-    console.log(`  ${Math.round(computeSolveTime)} ms: appserver request`)
+  //   console.log(`  ${Math.round(computeSolveTime)} ms: appserver request`)
  
 
-  } catch(error) {
-    console.error(error)
-  }
+  // } catch(error) {
+  //   console.error(error)
+  // }
 
 
 
 
+  
+  // let def = await loadGH(path);
+  // res = await compute(def, data);
+  // doc = createDoc(res);
+
+  // //downlod 3dm model, optionally
+  // //download(doc)
+  // store.computing = false;
+  // return doc;
 
 
-
-
-
-
-
-
-
-  let def = await loadGH(path);
-  res = await compute(def, data);
-  doc = createDoc(res);
-
-  //downlod 3dm model, optionally
-  //download(doc)
-  store.computing = false;
-  return doc;
 }
 
 async function loadRhino() {
@@ -119,6 +104,10 @@ async function loadGH(definitionPath) {
 
 async function compute(definition, definitionInputs) {
   // Save start time
+
+  // console.log(definition)
+  // console.log(definitionInputs)
+
   const startTime = performance.now();
 
   const trees = [];
