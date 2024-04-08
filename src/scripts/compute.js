@@ -11,8 +11,83 @@ RhinoCompute.apiKey = "adv3dincCompute"
 
 let rhino, doc, res
 
-async function runCompute(data, path) {
+async function runComputeURL(data, path) {
+
+  
   store.computing = true;
+  let def = await loadGH(path);
+  res = await compute(def, data);
+  doc = createDoc(res);
+
+  //downlod 3dm model, optionally
+  //download(doc)
+  store.computing = false;
+  return doc;
+}
+
+
+
+async function runCompute(data, path) {
+
+  store.computing = true;
+
+  //get filename from path
+ const filenameSplit = path.split("/")
+ //get the last item from filernameSplit
+ const filename = filenameSplit[filenameSplit.length - 1]
+    
+  let ghdata = {}
+  ghdata.definition = filename
+
+  ghdata.inputs = data
+
+  const stringifieddata = JSON.stringify(ghdata)
+
+  const request = {
+    'method':'POST',
+    'body': JSON.stringify(ghdata),
+    'headers': {'Content-Type': 'application/json'}
+  }
+
+  console.log(request)
+  let headers = null
+
+  try {
+    const response = await fetch('http://localhost:3000/solve', request)
+
+    console.log(response)
+
+    if(!response.ok)
+      throw new Error(response.statusText)
+      
+    headers = response.headers.get('server-timing')
+    const responseJson = await response.json()
+
+    collectResults(responseJson)
+
+    // Request finished. Do processing here.
+    let t1 = performance.now()
+    const computeSolveTime = t1 - timeComputeStart
+  
+    console.log(`  ${Math.round(computeSolveTime)} ms: appserver request`)
+ 
+
+  } catch(error) {
+    console.error(error)
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
   let def = await loadGH(path);
   res = await compute(def, data);
   doc = createDoc(res);
@@ -53,6 +128,7 @@ async function compute(definition, definitionInputs) {
     trees.push(param);
   }
 
+  console.log(trees)
   const res = await RhinoCompute.Grasshopper.evaluateDefinition(
     definition,
     trees
