@@ -140,6 +140,17 @@ async function compute() {
           mat.opacity = 0.5
           mat.side = THREE.DoubleSide
 
+
+          if (name == "Input Mesh") {
+            //make mesh wireframe material color light gray
+            const wireframe = new THREE.MeshBasicMaterial({ color: 0xe0e0e0, wireframe: true })
+            child.material = wireframe
+              
+
+            child.visible = props.previewData["Input Mesh"]
+
+          }
+          
           if (name == "Lock Body") {
             child.visible = props.previewData["Lock Body"]
           }
