@@ -2,25 +2,68 @@ import rhino3dm from "https://cdn.jsdelivr.net/npm/rhino3dm@8.0.0-beta2/rhino3dm
 import RhinoCompute from "compute-rhino3d"
 import { store } from "../stores/storeSingletons"
 
-// RhinoCompute.url = "http://localhost:8081/" //if debugging locally.
 
-// // If accessing the compute server from a remote domain, you will need to enable CORS.
-RhinoCompute.url = "https://compute.adv3dinc.com/"
-RhinoCompute.apiKey = "adv3dincCompute" 
-
-
-let rhino, doc, res
+let rhino, doc
 
 async function runCompute(data, path) {
-  store.computing = true;
-  let def = await loadGH(path);
-  res = await compute(def, data);
-  doc = createDoc(res);
 
-  //downlod 3dm model, optionally
-  //download(doc)
-  store.computing = false;
-  return doc;
+  store.computing = true;
+
+  let def = await loadGH(path);
+
+
+  let ghdata = {}
+
+  ghdata.definition = base64ByteArray(def)
+  ghdata.inputs = data
+
+  const request = {
+    'method':'POST',
+    'body': JSON.stringify(ghdata),
+    'headers': {'Content-Type': 'application/json'}
+  }
+
+  console.log(request)
+  let headers = null
+
+  
+  try {
+    const startTime = performance.now();
+    const response = await fetch('http://localhost:3000/solve', request)
+
+
+    if(!response.ok)
+      throw new Error(response.statusText)
+      
+    headers = response.headers.get('server-timing')
+    const responseJson = await response.json()
+
+
+
+    doc = createDoc(responseJson);
+
+    //downlod 3dm model, optionally
+    //download(doc)
+    store.computing = false;
+
+    // // Save end time
+    const endTime = performance.now();
+  
+    // Calculate the duration in milliseconds
+    const duration = (endTime - startTime) / 1000;
+    // Log the duration to the console
+    console.log(`Gh script: ${duration.toFixed(3)} seconds`);
+  
+    return doc;
+  
+ 
+
+  } catch(error) {
+
+    store.computing = false;
+    alert("Compute failed")
+    console.error(error)
+  }
 }
 
 async function loadRhino() {
@@ -43,7 +86,8 @@ async function loadGH(definitionPath) {
 }
 
 async function compute(definition, definitionInputs) {
-  // Save start time
+
+  
   const startTime = performance.now();
 
   const trees = [];
@@ -53,6 +97,7 @@ async function compute(definition, definitionInputs) {
     trees.push(param);
   }
 
+  console.log(trees)
   const res = await RhinoCompute.Grasshopper.evaluateDefinition(
     definition,
     trees
