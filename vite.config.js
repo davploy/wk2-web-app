@@ -14,17 +14,10 @@ export default defineConfig({
 
   assetsInclude: ['**/*.gh', '**/*.3dm'],
 
-
   server:
   {
     host: true,
-    cors: true,
 
   },
-  devServer: {
-    proxy: "http://localhost:3000/",
-    cors: true,
-
-  }
 
 })

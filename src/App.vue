@@ -13,9 +13,8 @@ import UploadSTL from "./components/UploadSTL.vue"
 import { store } from "./stores/storeSingletons"
 
 //import Grasshopper definition for assets
-import def from './assets/240410_bulldog_metadata.gh' 
+import def from './assets/240405_bulldog_metadata.gh' 
 
-console.log("Adv3d Bulldog Appserver v1.0")
 
 // Slider inputs
 let SocketThicknessName = ref("Socket Thickness")
@@ -50,10 +49,6 @@ let ToggleRunDendroValue = ref(false)
 
 
 // Toggle previews
-
-let InputMeshToggleName = ref("Input Mesh")
-let InputMeshToggleValue = ref(true)
-
 let LockBodyToggleName = ref("Lock Body")
 let LockBodyToggleValue = ref(true)
 
@@ -144,12 +139,7 @@ function updateToggleValue(id, value) {
 // update Preview  Values
 function updatePreviewValue(id, value) {
 
-
-  if (id === InputMeshToggleName.value) {
-    InputMeshToggleValue.value = value
-  }
- 
- else if (id === LockBodyToggleName.value) {
+  if (id === LockBodyToggleName.value) {
     LockBodyToggleValue.value = value
   }
   else if (id === RingToggleName.value) {
@@ -234,7 +224,6 @@ const computeData = computed(() => {
 // compute ref of data to preview
 const previewData = computed(() => {
   data = {
-    [InputMeshToggleName.value]: InputMeshToggleValue.value,
     [LockBodyToggleName.value]: LockBodyToggleValue.value,
     [RingToggleName.value]: RingToggleValue.value,
     [CutBodyToggleName.value]: CutBodyToggleValue.value,
@@ -351,9 +340,6 @@ with data, objects, functions etc. -->
 
       <div id="previews">
         <h2>Previews</h2>
-
-        <TogglePreview :title="InputMeshToggleName" :defaultValue="InputMeshToggleValue"
-          @update="updatePreviewValue(InputMeshToggleName, $event )"></TogglePreview>
 
         <TogglePreview :title="LockBodyToggleName" :defaultValue="LockBodyToggleValue"
           @update="updatePreviewValue(LockBodyToggleName, $event )"></TogglePreview>
