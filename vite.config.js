@@ -27,8 +27,3 @@ export default defineConfig({
 
   },
 
-  build: {
-    outDir: '/var/www/adv3d-front/'
-  }
-
-})
