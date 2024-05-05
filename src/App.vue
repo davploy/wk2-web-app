@@ -4,7 +4,6 @@ import { ref, computed } from "vue";
 import Header from "./components/Header.vue"
 import GeometryView from "./components/GeometryView.vue"
 import SliderInput from "./components/SliderInput.vue"
-import ToggleInput from "./components/ToggleInput.vue"
 import TogglePreview from "./components/TogglePreview.vue"
 import ToggleSwitch from "./components/ToggleSwitch.vue"
 import ComputeButton from "./components/ComputeButton.vue"

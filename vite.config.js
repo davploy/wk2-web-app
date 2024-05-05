@@ -25,6 +25,10 @@ export default defineConfig({
     proxy: "http://localhost:3000/",
     cors: true,
 
+  },
+
+  build: {
+    outDir: '/var/www/adv3d-front/'
   }
 
 })
