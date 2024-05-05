@@ -29,7 +29,7 @@ async function runCompute(data, path) {
   
   try {
     const startTime = performance.now();
-    const response = await fetch('http://test.deeploy.io:3000/solve', request)
+    const response = await fetch('http://shapes.adv3dinc.com:3000/solve', request)
 
 
     if(!response.ok)
