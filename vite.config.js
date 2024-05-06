@@ -19,5 +19,10 @@ export default defineConfig({
     host: true,
 
   },
+  devServer: {
+    proxy: "http://localhost:3000/",
+    cors: true,
+
+  },
 
 })

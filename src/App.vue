@@ -4,7 +4,6 @@ import { ref, computed } from "vue";
 import Header from "./components/Header.vue"
 import GeometryView from "./components/GeometryView.vue"
 import SliderInput from "./components/SliderInput.vue"
-import ToggleInput from "./components/ToggleInput.vue"
 import TogglePreview from "./components/TogglePreview.vue"
 import ToggleSwitch from "./components/ToggleSwitch.vue"
 import ComputeButton from "./components/ComputeButton.vue"
@@ -15,6 +14,7 @@ import { store } from "./stores/storeSingletons"
 //import Grasshopper definition for assets
 import def from './assets/240405_bulldog_metadata.gh' 
 
+console.log("Adv3d Bulldog Appserver Compute v1.1")
 
 // Slider inputs
 let SocketThicknessName = ref("Socket Thickness")
