@@ -39,6 +39,8 @@ function toggle() {
   display: flex;
   align-items: center;
   margin: 10px 0px 10px;
+  font-size: 14px;
+  
 }
 
 .switch {

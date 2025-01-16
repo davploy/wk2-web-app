@@ -1,6 +1,6 @@
 <script setup>
 
-import { ref, computed } from "vue";
+import { ref, computed, watch } from "vue";
 import Header from "./components/Header.vue"
 import GeometryView from "./components/GeometryView.vue"
 import SliderInput from "./components/SliderInput.vue"
@@ -8,13 +8,14 @@ import TogglePreview from "./components/TogglePreview.vue"
 import ToggleSwitch from "./components/ToggleSwitch.vue"
 import ComputeButton from "./components/ComputeButton.vue"
 import DownloadButton from "./components/DownloadButton.vue"
+import DropdownSelector from "./components/DropdownSelector.vue"
 import UploadSTL from "./components/UploadSTL.vue"
 import { store } from "./stores/storeSingletons"
 
 //import Grasshopper definition for assets
-import def from './assets/240621_bulldog_metadata.gh' 
+import def from './assets/250113-Bulldog-compute.gh' 
 
-console.log("Adv3d Bulldog Appserver v1.3")
+console.log("Adv3d Bulldog Appserver v1.4")
 
 // Slider inputs
 let SocketThicknessName = ref("Socket Thickness")
@@ -32,32 +33,37 @@ let SplitPlaneValue = ref(100)
 let TongueLengthName = ref("Tongue Length")
 let TongueLengthValue = ref(10)
 
-let VoxelSizeName = ref("Voxel Size")
+let VoxelSizeName = ref("Resolution in mm")
 let VoxelSizeValue = ref(0.500)
 
 
 // Toggle inputs
-let ToggleFlipName = ref("Flip Cut Body")
+let ToggleFlipName = ref("Flip Lock Direction")
 let ToggleFlipValue = ref(false)
 
-let ToggleSplitName = ref("Enable Split")
+let ToggleSplitName = ref("Split Socket Into 2 Printable Pieces")
 let ToggleSplitValue = ref(false)
 
-let ToggleRunDendroName = ref("Run Dendro")
+let ToggleDistalName = ref("Distal Reinforcement")
+let ToggleDistalValue = ref(false)
+
+let ToggleVaseName = ref("Vase Mode")
+let ToggleVaseValue = ref(false)
+
+let ToggleRunDendroName = ref("Create My Socket")
 let ToggleRunDendroValue = ref(false)
 
 
 
 // Toggle previews
-
 let InputMeshToggleName = ref("Input Mesh")
 let InputMeshToggleValue = ref(true)
 
 let LockBodyToggleName = ref("Lock Body")
-let LockBodyToggleValue = ref(true)
+let LockBodyToggleValue = ref(false)
 
 let RingToggleName = ref("Ring")
-let RingToggleValue = ref(true)
+let RingToggleValue = ref(false)
 
 let CutBodyToggleName = ref("Cut Body")
 let CutBodyToggleValue = ref(true)
@@ -66,7 +72,7 @@ let SocketToggleName = ref("Socket")
 let SocketToggleValue = ref(true)
 
 let InnerLoftsToggleName = ref("Inner Loft")
-let InnerLoftsToggleValue = ref(true)
+let InnerLoftsToggleValue = ref(false)
 
 let OuterLoftsToggleName = ref("Outer Loft")
 let OuterLoftsToggleValue = ref(true)
@@ -90,9 +96,18 @@ let UpperMeshToggleValue = ref(true)
 // Object to hold the toggle states
 const toggleValues = ref({});
 
+let isVase = false
 
 let encodedFile = ref(null);
 let isButtonDisabled = ref(false)
+
+let dropdownName = ref("Lock Type")
+let dropdownIndex = ref(0)
+const dropdownOptions = [
+  { label: "Coyote", value: 0 },
+  { label: "Bulldog", value: 1 },
+
+];
 
 ///.............................................
 let path = def //path to the Grasshopper definition
@@ -103,21 +118,29 @@ const childRef = ref(null)
 
 // update Input Values
 function updateValue(newValue, parameterName) {
+  console.log(previewData.value)
   if (parameterName === SocketThicknessName.value) {
     SocketThicknessValue.value = newValue
   }
-  else if (parameterName === OuterLoftPosName.value) {
-    OuterLoftPosValue.value = newValue
-  } else if (parameterName === InnerLoftPosName.value) {
-    InnerLoftPosValue.value = newValue
-  } else if (parameterName === SplitPlaneName.value) {
-    SplitPlaneValue.value = newValue
-  } else if (parameterName === TongueLengthName.value) {
-    TongueLengthValue.value = newValue
-  } else if (parameterName === VoxelSizeName.value) {
+  // else if (parameterName === OuterLoftPosName.value) {
+  //   OuterLoftPosValue.value = newValue
+  // } 
+  // else if (parameterName === InnerLoftPosName.value) {
+  //   InnerLoftPosValue.value = newValue
+  // } 
+  // else if (parameterName === SplitPlaneName.value) {
+  //   SplitPlaneValue.value = newValue
+  // } 
+  // else if (parameterName === TongueLengthName.value) {
+  //   TongueLengthValue.value = newValue
+  // } 
+  else if (parameterName === VoxelSizeName.value) {
     VoxelSizeValue.value = newValue
+  } 
+  else if (parameterName === dropdownName.value) {
+    dropdownIndex.value = newValue
+    console.log(newValue)
   }
-
 }
 
 
@@ -125,6 +148,7 @@ function updateValue(newValue, parameterName) {
 
 // update Toggle  Values
 function updateToggleValue(id, value) {
+  console.log(previewData.value)
   toggleValues[id] = value;
 
   if (id === ToggleFlipName.value) {
@@ -133,10 +157,17 @@ function updateToggleValue(id, value) {
   else if (id === ToggleSplitName.value) {
     ToggleSplitValue.value = value
   }
+  else if (id === ToggleDistalName.value) {
+    ToggleDistalValue.value = value
+    isVase = ToggleDistalValue.value 
+    
+  }
+  else if (id === ToggleVaseName.value) {
+    ToggleVaseValue.value = value
+  }
   else if (id === ToggleRunDendroName.value) {
     ToggleRunDendroValue.value = value
   }
-
 
 }
 
@@ -183,6 +214,7 @@ function updatePreviewValue(id, value) {
   }
 
 
+
 }
 
 // update STL Data
@@ -216,14 +248,17 @@ const downloadSTL = () => {
 const computeData = computed(() => {
   data = {
     ["encodedFile"]: encodedFile.value,
+    [dropdownName.value]: Number(dropdownIndex.value),
     [ToggleFlipName.value]: ToggleFlipValue.value,
     [ToggleSplitName.value]: ToggleSplitValue.value,
+    [ToggleDistalName.value]: ToggleDistalValue.value,
+    [ToggleVaseName.value]: ToggleVaseValue.value,
     [ToggleRunDendroName.value]: ToggleRunDendroValue.value,
     [SocketThicknessName.value]: SocketThicknessValue.value,
-    [OuterLoftPosName.value]: OuterLoftPosValue.value,
-    [InnerLoftPosName.value]: InnerLoftPosValue.value,
-    [SplitPlaneName.value]: SplitPlaneValue.value,
-    [TongueLengthName.value]: TongueLengthValue.value,
+    // [OuterLoftPosName.value]: OuterLoftPosValue.value,
+    // [InnerLoftPosName.value]: InnerLoftPosValue.value,
+    // [SplitPlaneName.value]: SplitPlaneValue.value,
+    // [TongueLengthName.value]: TongueLengthValue.value,
     [VoxelSizeName.value]: VoxelSizeValue.value
 
   };
@@ -247,9 +282,17 @@ const previewData = computed(() => {
     [UpperMeshToggleName.value]: UpperMeshToggleValue.value
 
   };
-
   return data
 })
+
+// using childRef.value.ToggleGeometry, make function that toggles the geometry on when ToggleRunDendroValue is true, and off when false
+// watch(ToggleRunDendroValue, (newValue) => {
+//   if (childRef.value) {
+//     childRef.value.toggleGeometry(newValue, "Input Mesh");
+//     childRef.value.toggleGeometry(newValue, "Cut Body");
+
+//   }
+// });
 
 
 </script>
@@ -263,38 +306,40 @@ with data, objects, functions etc. -->
   <div id="content">
 
     <div id="sidebar" class="container">
-      <h2>Bulldog</h2>
-
-      <p><!-- enter a description  of the app here  --></p>
-
-      <hr>
 
       <div id="Inputs">
-        <h2>Inputs</h2>
+        <!-- <h2>Inputs</h2> -->
 
         <!-- Input File component -->
         <UploadSTL @encodedStl="updateStlData" />
+        <hr>
 
+        <DropdownSelector
+        
+        title="Lock Type"
+        :options = dropdownOptions
+        @update="updateValue">
+        </DropdownSelector>
       
         <!-- Input Sliders components -->
         <SliderInput 
         :title="SocketThicknessName" 
-        :min="0" 
-        :max="5" 
+        :min="2" 
+        :max="8" 
         :step=".1" 
         :val="SocketThicknessValue"
         @update="updateValue">
         </SliderInput>
 
-        <SliderInput 
+        <!-- <SliderInput 
         :title="OuterLoftPosName" 
         :min="0" 
         :max="500" 
         :step="1" 
         :val="OuterLoftPosValue"  
         @update="updateValue">
-        </SliderInput>
-
+        </SliderInput> -->
+<!-- 
         <SliderInput 
         :title="InnerLoftPosName" 
         :min="0" 
@@ -302,25 +347,25 @@ with data, objects, functions etc. -->
         :step="1" 
         :val="InnerLoftPosValue"
         @update="updateValue">
-        </SliderInput>
+        </SliderInput> -->
 
-        <SliderInput 
+        <!-- <SliderInput 
         :title="SplitPlaneName" 
         :min="0" 
         :max="500" 
         :step="1" 
         :val="SplitPlaneValue" 
         @update="updateValue">
-        </SliderInput>
+        </SliderInput> -->
 
-        <SliderInput 
+        <!-- <SliderInput 
         :title="TongueLengthName" 
         :min="0" 
         :max="50" 
         :step="1" 
         :val="TongueLengthValue"
         @update="updateValue">
-        </SliderInput>
+        </SliderInput> -->
 
         <SliderInput 
         :title="VoxelSizeName" 
@@ -334,24 +379,32 @@ with data, objects, functions etc. -->
         <!-- Input Switches components-->
         <ToggleSwitch :title="ToggleFlipName" :defaultValue="ToggleFlipValue"
           @update="updateToggleValue(ToggleFlipName, $event)" />
-        <ToggleSwitch :title="ToggleSplitName" :defaultValue="ToggleSplitValue"
+    
+          <ToggleSwitch :title="ToggleSplitName" :defaultValue="ToggleSplitValue"
           @update="updateToggleValue(ToggleSplitName, $event)" />
+
+          <ToggleSwitch :title="ToggleDistalName" :defaultValue="ToggleDistalValue"
+          @update="updateToggleValue(ToggleDistalName, $event)" />
+
+          <ToggleSwitch v-if="isVase"  :title="ToggleVaseName" :defaultValue="ToggleVaseValue"
+          @update="updateToggleValue(ToggleVaseName, $event)" />
+
+
         <ToggleSwitch :title="ToggleRunDendroName" :defaultValue="ToggleRunDendroValue"
           @update="updateToggleValue(ToggleRunDendroName, $event)" />
 
         <!-- Compute Button component-->
-        <ComputeButton title="Compute" @click="runCompute" :isDisabled="isButtonDisabled" />
+        <ComputeButton title="Update Preview" @click="runCompute" :isDisabled="isButtonDisabled" />
 
       </div>
 
-      <hr>
 
 
 
-      <div id="previews">
-        <h2>Previews</h2>
+      <!-- <div id="previews">
+        <h2>Previews</h2> -->
 
-        <TogglePreview :title="InputMeshToggleName" :defaultValue="InputMeshToggleValue"
+        <!-- <TogglePreview :title="InputMeshToggleName" :defaultValue="InputMeshToggleValue"
           @update="updatePreviewValue(InputMeshToggleName, $event )"></TogglePreview>
 
         <TogglePreview :title="LockBodyToggleName" :defaultValue="LockBodyToggleValue"
@@ -387,15 +440,17 @@ with data, objects, functions etc. -->
 
         <TogglePreview :title="UpperMeshToggleName" :defaultValue="UpperMeshToggleValue"
           @update="updatePreviewValue(UpperMeshToggleName, $event )"></TogglePreview>
-        </div>
+        </div> -->
 
 
-      </div>
+      <!-- </div> -->
 
-      <hr>
+      <!-- <hr> -->
 
+
+      
       <!-- download STL button component -->
-      <DownloadButton title="Download STL" @click="downloadSTL" />
+      <DownloadButton title="Download My Socket" @click="downloadSTL" />
 
     </div>
 
@@ -403,7 +458,13 @@ with data, objects, functions etc. -->
       <div v-show="store.computing"  class="loader__element" ></div>
 
       <!-- GeometryView component  -->
-      <GeometryView :data="computeData" :previewData = "previewData" :path="path" :runCompute="compute" @updateMetadata="receiveMetedata"
+      <GeometryView 
+        :data="computeData" 
+        :previewData = "previewData" 
+        :path="path" 
+        :runCompute="compute" 
+        :socket="ToggleRunDendroValue" 
+        @updateMetadata="receiveMetedata"
         ref="childRef" />
 
     </div>

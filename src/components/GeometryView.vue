@@ -21,7 +21,7 @@ const loader = new Rhino3dmLoader()
 loader.setLibraryPath('https://cdn.jsdelivr.net/npm/rhino3dm@8.0.0-beta2/')
 
 
-const props = defineProps(["data", "previewData", "path", "runCompute"]);
+const props = defineProps(["data", "previewData", "path", "runCompute", "socket"]);
 const emits = defineEmits(["updateMetadata"]);
 
 
@@ -145,10 +145,12 @@ async function compute() {
             //make mesh wireframe material color light gray
             const wireframe = new THREE.MeshBasicMaterial({ color: 0xe0e0e0, wireframe: true })
             child.material = wireframe
-              
+            
+            // child.visible = props.previewData["Input Mesh"]
+            child.visible = !props.socket
 
-            child.visible = props.previewData["Input Mesh"]
 
+            
           }
           
           if (name == "Lock Body") {
@@ -160,7 +162,9 @@ async function compute() {
           }
 
           if (name == "Cut Body") {
-            child.visible = props.previewData["Cut Body"]  
+            // child.visible = props.previewData["Cut Body"]  
+            child.visible = !props.socket
+
           }
 
           if (name == "Ring") {
@@ -274,7 +278,6 @@ function toggleGeometry(show, geoName) {
   //traverse the scene. check for attribues and remove objects that are name mesh
   scene.traverse((child) => {
 
-
     if (child.userData.hasOwnProperty("attributes") && child.userData.attributes.hasOwnProperty("userStrings")) {
 
       //get color from userStrings
@@ -358,7 +361,7 @@ function downloadStl() {
   console.log("exportMeshes", exportMeshes)
 
   if (exportMeshes.length == 0) {
-    alert("No geometry to export");
+    alert("No Socket available to download. Please upload an STL file and configure your Socket");
     return
   }
 

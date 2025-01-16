@@ -1,34 +1,45 @@
 <script setup>
-import { ref } from "vue"
+import { ref, computed } from "vue";
 
 // Define props
-const props = defineProps(['title', 'val'])
+const props = defineProps({
+  title: String,
+  val: Boolean,
+});
 
-const title = ref(props.title)
 // Define emits
-const emits = defineEmits(['update'])
+const emits = defineEmits(["update"]);
 
-// Define variables with refs
-var toggleValue = ref(props.val)
+// Create a computed property to sync the prop with the internal state
+const toggleValue = computed({
+  get: () => props.val,
+  set: (newValue) => {
+    emits("update", newValue, props.title);
+  },
+});
 
-function emitValueUpdate()
-{
-  emits("update", toggleValue.value, title.value)
+// Expose a method to update the toggle value programmatically
+function setToggleValue(newValue) {
+  toggleValue.value = newValue;
 }
+
+defineExpose({
+  setToggleValue,
+});
 </script>
 
-
 <template>
-    <form class = "definition-input">
-        <label class="input-title" for="toggle"> {{ title }}</label>
-        <div class="checkbox-wrapper-22">
-        <label class="switch" for="checkbox">
-            <input type="checkbox" id="checkbox" 
-            v-model="toggleValue" 
-            v-on:change="emitValueUpdate"/>
-
-            <div class="slider round"></div>
-        </label>
-        </div>
-    </form>
+  <form class="definition-input">
+    <label class="input-title" for="toggle">{{ props.title }}</label>
+    <div class="checkbox-wrapper-22">
+      <label class="switch" for="checkbox">
+        <input
+          type="checkbox"
+          id="checkbox"
+          v-model="toggleValue"
+        />
+        <div class="slider round"></div>
+      </label>
+    </div>
+  </form>
 </template>

@@ -19,7 +19,7 @@ function emitValueUpdate() {
 
 <template>
   <form class="definition-input">
-    <label class="input-title">{{ title }} index: {{ selectedOption }} </label>
+    <label class="input-title">{{ title }}  </label>
 
     <select
       v-model="selectedOption"
