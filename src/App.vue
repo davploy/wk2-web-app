@@ -15,7 +15,7 @@ import { store } from "./stores/storeSingletons"
 //import Grasshopper definition for assets
 import def from './assets/250113-Bulldog-compute.gh' 
 
-console.log("Adv3d Bulldog Appserver v1.4")
+console.log("Adv3d Bulldog Appserver v1.4.1")
 
 // Slider inputs
 let SocketThicknessName = ref("Socket Thickness")
