@@ -80,9 +80,14 @@ function init() {
   ambientlight.position.set(0, 0, 0)
   scene.add(ambientlight)
 
-  const directionalLight = new THREE.DirectionalLight(0xffffff, 3)
-  directionalLight.position.set(0, 1, 0)
+  const directionalLight = new THREE.DirectionalLight(0xffffff, 2)
+  directionalLight.position.set(1, 1, 0)
   scene.add(directionalLight)
+
+  const directionalLight2 = new THREE.DirectionalLight(0xffffff, 2)
+  directionalLight2.position.set(-1, 1, 0)
+  scene.add(directionalLight2)
+
 
 
   // add fun shape
@@ -149,7 +154,6 @@ async function compute() {
             // child.visible = props.previewData["Input Mesh"]
             child.visible = !props.socket
 
-
             
           }
           
@@ -176,7 +180,8 @@ async function compute() {
           }
 
           if (name == "Outer Loft") {
-            child.visible = props.previewData["Outer Loft"]  
+            // child.visible = props.previewData["Outer Loft"] 
+            child.visible = !props.socket 
           }
 
           if (name == "Dims") {
