@@ -13,7 +13,7 @@ import UploadSTL from "./components/UploadSTL.vue"
 import { store } from "./stores/storeSingletons"
 
 //import Grasshopper definition for assets
-import def from './assets/250118-Bulldog-compute.gh' 
+import def from './assets/250219-Bulldog-compute.gh' 
 
 //updated 250224
 console.log("Adv3d Bulldog Appserver v1.4.4")
@@ -37,6 +37,10 @@ let TongueLengthValue = ref(10)
 let VoxelSizeName = ref("Resolution in mm")
 let VoxelSizeValue = ref(0.500)
 
+let LoftPositionName = ref("Loft Position")
+let LoftPositionValue = ref(50)
+
+
 
 // Toggle inputs
 let ToggleFlipName = ref("Flip Lock Direction")
@@ -53,6 +57,10 @@ let ToggleVaseValue = ref(false)
 
 let ToggleRunDendroName = ref("Create My Socket")
 let ToggleRunDendroValue = ref(false)
+
+let ToggleAdjustLoftName = ref("Adjust loft manually")
+let ToggleAdjustLoftValue = ref(false)
+
 
 
 
@@ -98,6 +106,7 @@ let UpperMeshToggleValue = ref(true)
 const toggleValues = ref({});
 
 let isVase = false
+let isAdjustLoft = false
 
 let encodedFile = ref(null);
 let isButtonDisabled = ref(false)
@@ -119,7 +128,7 @@ const childRef = ref(null)
 
 // update Input Values
 function updateValue(newValue, parameterName) {
-  console.log(previewData.value)
+  console.log(parameterName, newValue)
   if (parameterName === SocketThicknessName.value) {
     SocketThicknessValue.value = newValue
   }
@@ -142,6 +151,10 @@ function updateValue(newValue, parameterName) {
     dropdownIndex.value = newValue
     console.log(newValue)
   }
+  else if (parameterName === LoftPositionName.value) {
+    LoftPositionValue.value = newValue
+  }
+
 }
 
 
@@ -149,8 +162,8 @@ function updateValue(newValue, parameterName) {
 
 // update Toggle  Values
 function updateToggleValue(id, value) {
-  console.log(previewData.value)
   toggleValues[id] = value;
+  console.log(id, value)
 
   if (id === ToggleFlipName.value) {
     ToggleFlipValue.value = value
@@ -168,6 +181,10 @@ function updateToggleValue(id, value) {
   }
   else if (id === ToggleRunDendroName.value) {
     ToggleRunDendroValue.value = value
+  }
+  else if (id === ToggleAdjustLoftName.value) {
+    ToggleAdjustLoftValue.value = value
+    isAdjustLoft = ToggleAdjustLoftValue.value
   }
 
 }
@@ -255,12 +272,14 @@ const computeData = computed(() => {
     [ToggleDistalName.value]: ToggleDistalValue.value,
     [ToggleVaseName.value]: ToggleVaseValue.value,
     [ToggleRunDendroName.value]: ToggleRunDendroValue.value,
+    [ToggleAdjustLoftName.value]: ToggleAdjustLoftValue.value,
     [SocketThicknessName.value]: SocketThicknessValue.value,
     // [OuterLoftPosName.value]: OuterLoftPosValue.value,
     // [InnerLoftPosName.value]: InnerLoftPosValue.value,
     // [SplitPlaneName.value]: SplitPlaneValue.value,
     // [TongueLengthName.value]: TongueLengthValue.value,
-    [VoxelSizeName.value]: VoxelSizeValue.value
+    [VoxelSizeName.value]: VoxelSizeValue.value,
+    [LoftPositionName.value]: LoftPositionValue.value
 
   };
   return data
@@ -281,6 +300,7 @@ const previewData = computed(() => {
     [SingleMeshToggleName.value]: SingleMeshToggleValue.value,
     [LowerMeshToggleName.value]: LowerMeshToggleValue.value,
     [UpperMeshToggleName.value]: UpperMeshToggleValue.value
+    
 
   };
   return data
@@ -390,6 +410,18 @@ with data, objects, functions etc. -->
           <ToggleSwitch v-if="isVase"  :title="ToggleVaseName" :defaultValue="ToggleVaseValue"
           @update="updateToggleValue(ToggleVaseName, $event)" />
 
+          <ToggleSwitch :title="ToggleAdjustLoftName" :defaultValue="ToggleAdjustLoftValue"
+          @update="updateToggleValue(ToggleAdjustLoftName, $event)" />
+
+          <SliderInput v-if="isAdjustLoft"
+        :title="LoftPositionName" 
+        :min="0" 
+        :max="100" 
+        :step="1" 
+        :val="LoftPositionValue" 
+        @update="updateValue">
+        </SliderInput>
+
 
         <ToggleSwitch :title="ToggleRunDendroName" :defaultValue="ToggleRunDendroValue"
           @update="updateToggleValue(ToggleRunDendroName, $event)" />
@@ -457,6 +489,9 @@ with data, objects, functions etc. -->
 
     <div id="viewer" class="container">
       <div v-show="store.computing"  class="loader__element" ></div>
+      <!-- <div v-show="store.computing"  class="loader__text" >
+        Hold tight... we 
+      </div> -->
 
       <!-- GeometryView component  -->
       <GeometryView 
@@ -469,6 +504,11 @@ with data, objects, functions etc. -->
         ref="childRef" />
 
     </div>
+  
+    <div v-show="store.computing" id= "computing-popup"> 
+      Hold Tight!  We are creating your socket now...
+    </div>
+
   </div>
 
 </template>
@@ -577,6 +617,45 @@ h2 {
   align-content: center; 
   justify-content: flex-start;  
 	z-index: 100000;
+}
+
+#computing-popup{
+
+  position: absolute;
+  display: flex;
+  flex-flow: column nowrap; 
+  top: 35%;
+  left: 45%;
+  background-color: rgba(255, 255, 255, 0.8);
+  width: 30%;
+  height: 30%;
+  /* text centered and white */
+  color: rgb(0, 0, 0);
+  text-align: center;
+  justify-content: center; 
+  border-radius: 10px;
+
+  
+  
+  font-size: 1.2rem;
+  pointer-events: none;
+  user-select: none;
+  z-index: 100000;
+  
+
+}
+
+.loader__text {
+
+  position: absolute;
+  font-family: 'calibri';
+  font-size: 1rem;  
+  font-style: italic;
+  /* font color gray */
+  color: #808080;
+  margin-left: 5px;
+  margin-top: 2px;
+
 }
 
 .loader__element {
