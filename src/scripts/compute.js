@@ -6,7 +6,7 @@ import { store } from "../stores/storeSingletons"
 
 // // If accessing the compute server from a remote domain, you will need to enable CORS.
 RhinoCompute.url = "https://compute.adv3dinc.com/"
-RhinoCompute.apiKey = "adv3dincCompute" 
+RhinoCompute.apiKey = "ZwLSy353VPrnE" 
 
 
 let rhino, doc, res
