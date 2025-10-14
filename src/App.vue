@@ -13,10 +13,10 @@ import UploadSTL from "./components/UploadSTL.vue"
 import { store } from "./stores/storeSingletons"
 
 //import Grasshopper definition for assets
-import def from './assets/250219-Bulldog-compute.gh' 
+import def from './assets/250925-04-Bulldog.gh' 
 
 //updated 250224
-console.log("Adv3d Bulldog Appserver v1.6")
+console.log("Adv3d Bulldog Appserver v1.7")
 
 // Slider inputs
 let SocketThicknessName = ref("Socket Thickness")
@@ -40,6 +40,9 @@ let VoxelSizeValue = ref(0.500)
 let LoftPositionName = ref("Loft Position")
 let LoftPositionValue = ref(50)
 
+let LinerThicknessName = ref("Liner Thickness")
+let LinerThicknessValue = ref(3.0)
+
 
 
 // Toggle inputs
@@ -61,8 +64,11 @@ let ToggleRunDendroValue = ref(false)
 let ToggleAdjustLoftName = ref("Adjust loft manually")
 let ToggleAdjustLoftValue = ref(false)
 
+let ToggleCreateFlexibleName = ref("Create Inner Flexible Socket")
+let ToggleCreateFlexibleValue = ref(false)
 
-
+let TogglePrintSocketSolidName = ref("Print Socket Solid")
+let TogglePrintSocketSolidValue = ref(false)
 
 // Toggle previews
 let InputMeshToggleName = ref("Input Mesh")
@@ -116,6 +122,18 @@ let dropdownIndex = ref(0)
 const dropdownOptions = [
   { label: "Coyote", value: 0 },
   { label: "Bulldog", value: 1 },
+  { label: "Kiss", value: 4 },
+  { label: "None", value: 3 },
+
+];
+
+let dropdownLanyardName = ref("Lock Type")
+let dropdownLanyardIndex = ref(0)
+const LanyardOptions = [
+  { label: "0 degrees", value: 0 },
+  { label: "90 degrees", value: 0.5 },
+  { label: "180 degrees", value: 1 },
+  { label: "270 degrees", value: 1.5 },
 
 ];
 
@@ -154,7 +172,9 @@ function updateValue(newValue, parameterName) {
   else if (parameterName === LoftPositionName.value) {
     LoftPositionValue.value = newValue
   }
-
+  else if (parameterName === dropdownLanyardName.value) {
+    dropdownLanyardIndex.value = newValue
+  }
 }
 
 
@@ -185,6 +205,15 @@ function updateToggleValue(id, value) {
   else if (id === ToggleAdjustLoftName.value) {
     ToggleAdjustLoftValue.value = value
     isAdjustLoft = ToggleAdjustLoftValue.value
+  }
+  else if (id === ToggleCreateFlexibleName.value) {
+    ToggleCreateFlexibleValue.value = value
+  }
+  else if (id === TogglePrintSocketSolidName.value) {
+    TogglePrintSocketSolidValue.value = value
+  }
+  else if (id === LinerThicknessName.value) {
+    LinerThicknessValue.value = value
   }
 
 }
@@ -267,6 +296,7 @@ const computeData = computed(() => {
   data = {
     ["encodedFile"]: encodedFile.value,
     [dropdownName.value]: Number(dropdownIndex.value),
+
     [ToggleFlipName.value]: ToggleFlipValue.value,
     [ToggleSplitName.value]: ToggleSplitValue.value,
     [ToggleDistalName.value]: ToggleDistalValue.value,
@@ -279,7 +309,11 @@ const computeData = computed(() => {
     // [SplitPlaneName.value]: SplitPlaneValue.value,
     // [TongueLengthName.value]: TongueLengthValue.value,
     [VoxelSizeName.value]: VoxelSizeValue.value,
-    [LoftPositionName.value]: LoftPositionValue.value
+    [LoftPositionName.value]: LoftPositionValue.value,
+    [LinerThicknessName.value]: LinerThicknessValue.value,
+    [ToggleCreateFlexibleName.value]: ToggleCreateFlexibleValue.value,
+    [TogglePrintSocketSolidName.value]: TogglePrintSocketSolidValue.value,
+    [dropdownLanyardName.value]: Number(dropdownLanyardIndex.value),
 
   };
   return data
@@ -341,6 +375,13 @@ with data, objects, functions etc. -->
         :options = dropdownOptions
         @update="updateValue">
         </DropdownSelector>
+
+        <DropdownSelector ToggleSwitch v-if="dropdownIndex == 4"
+  
+        title="Lanyard Exit Rotation"
+        :options = LanyardOptions
+        @update="updateValue">
+        </DropdownSelector>
       
         <!-- Input Sliders components -->
         <SliderInput 
@@ -398,9 +439,25 @@ with data, objects, functions etc. -->
         </SliderInput>
 
         <!-- Input Switches components-->
-        <ToggleSwitch :title="ToggleFlipName" :defaultValue="ToggleFlipValue"
+        
+        <ToggleSwitch :title="ToggleCreateFlexibleName" :defaultValue="ToggleCreateFlexibleValue"
+        @update="updateToggleValue(ToggleCreateFlexibleName, $event)" />
+        
+        <SliderInput v-if="ToggleCreateFlexibleValue"
+        :title="LinerThicknessName" 
+        :min="0.0" 
+        :max="10.0" 
+        :step=".1" 
+        :val="LinerThicknessValue"
+        @update="updateValue">
+        </SliderInput>
+
+        <ToggleSwitch :title="TogglePrintSocketSolidName" :defaultValue="TogglePrintSocketSolidValue"
+        @update="updateToggleValue(TogglePrintSocketSolidName, $event)" />
+        
+        <ToggleSwitch v-if="dropdownIndex !== 4" :title="ToggleFlipName" :defaultValue="ToggleFlipValue"
           @update="updateToggleValue(ToggleFlipName, $event)" />
-    
+
           <ToggleSwitch :title="ToggleSplitName" :defaultValue="ToggleSplitValue"
           @update="updateToggleValue(ToggleSplitName, $event)" />
 
