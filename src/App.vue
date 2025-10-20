@@ -16,7 +16,7 @@ import { store } from "./stores/storeSingletons"
 import def from './assets/250925-04-Bulldog.gh' 
 
 //updated 250224
-console.log("Adv3d Bulldog Appserver v1.7")
+console.log("Adv3d Bulldog Appserver v1.7.2")
 
 // Slider inputs
 let SocketThicknessName = ref("Socket Thickness")
