@@ -107,6 +107,8 @@ let LowerMeshToggleValue = ref(true)
 let UpperMeshToggleName = ref("Upper Mesh")
 let UpperMeshToggleValue = ref(true)
 
+let LinerToggleName = ref("Liner")
+let LinerToggleValue = ref(true)
 
 // Object to hold the toggle states
 const toggleValues = ref({});
@@ -127,7 +129,7 @@ const dropdownOptions = [
 
 ];
 
-let dropdownLanyardName = ref("Lock Type")
+let dropdownLanyardName = ref("Lanyard Exit Rotation")
 let dropdownLanyardIndex = ref(0)
 const LanyardOptions = [
   { label: "0 degrees", value: 0 },
@@ -333,7 +335,8 @@ const previewData = computed(() => {
     [SplitPlanesToggleName.value]: SplitPlanesToggleValue.value,
     [SingleMeshToggleName.value]: SingleMeshToggleValue.value,
     [LowerMeshToggleName.value]: LowerMeshToggleValue.value,
-    [UpperMeshToggleName.value]: UpperMeshToggleValue.value
+    [UpperMeshToggleName.value]: UpperMeshToggleValue.value,
+    [LinerToggleName.value]: LinerToggleValue.value
     
 
   };

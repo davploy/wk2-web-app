@@ -3,7 +3,6 @@ import { ref } from "vue";
 
 // Define props coming from parent component
 const props = defineProps(["title", "options"]);
-const title = ref(props.title)
 
 // Define events that will be emitted to parent
 const emits = defineEmits(["update"]);
@@ -13,7 +12,7 @@ var selectedOption = ref(0);
 
 // Function called on v-on:input
 function emitValueUpdate() {
-  emits("update", selectedOption.value, title.value);
+  emits("update", selectedOption.value, props.title);
 }
 </script>
 
@@ -22,7 +21,7 @@ function emitValueUpdate() {
     <label class="input-title">{{ title }}  </label>
 
     <select
-      v-model="selectedOption"
+      v-model.number="selectedOption"
       class="dropdown"
       v-on:change="emitValueUpdate"
     >

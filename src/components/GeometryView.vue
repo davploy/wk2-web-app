@@ -241,6 +241,19 @@ async function compute() {
 
           }
 
+          if (name == "Liner") {
+            child.visible = props.previewData["Liner"] 
+
+            // apply solid material
+            const meshmat = child.material.clone()
+            meshmat.transparent = false
+            child.material = meshmat
+
+            //clone to export meshes
+            exportMeshes.push(child.clone())
+
+          }
+
         }
       }
 
