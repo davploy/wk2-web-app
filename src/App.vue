@@ -13,10 +13,10 @@ import UploadSTL from "./components/UploadSTL.vue"
 import { store } from "./stores/storeSingletons"
 
 //import Grasshopper definition for assets
-import def from './assets/250925-04-Bulldog.gh' 
+import def from './assets/251024-Bulldog.gh' 
 
 //updated 250224
-console.log("Adv3d Bulldog Appserver v1.7.2")
+console.log("Adv3d Bulldog Appserver v1.7.3")
 
 // Slider inputs
 let SocketThicknessName = ref("Socket Thickness")
