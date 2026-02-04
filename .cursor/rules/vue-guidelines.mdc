@@ -1,0 +1,7 @@
+---
+name: vue
+description: This rules provides guide for how to use vue
+alwaysApply: true
+---
+
+- When writing .vue files, always use composition API format, with script setup syntax

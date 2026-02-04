@@ -57,7 +57,7 @@ function emitValueUpdate() {
 
 #text-input {
   width: 50px;
-  margin: 10px 0px 5px 0px;
+  margin: 9px 0px 5px 0px;
 }
 
 </style>

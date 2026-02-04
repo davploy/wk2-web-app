@@ -8,7 +8,7 @@
 
 <script setup>
 // Imports;
-import { onMounted, ref, watch } from 'vue'
+import { onMounted, ref, watch, onUpdated } from 'vue'
 import * as THREE from "three"
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls"
 import { Rhino3dmLoader } from "three/addons/loaders/3DMLoader.js"
@@ -23,6 +23,7 @@ loader.setLibraryPath('https://cdn.jsdelivr.net/npm/rhino3dm@8.0.0-beta2/')
 
 const props = defineProps(["data", "previewData", "path", "runCompute", "socket"]);
 const emits = defineEmits(["updateMetadata"]);
+const hasZoomedToExtents = ref(false)
 
 
 watch(() => props.runCompute, (newValue) => {
@@ -46,12 +47,13 @@ watch(() => props.previewData, (newValue) => {
 // Three js objects
 let renderer, camera, scene, controls, container, exportscene
 let exportMeshes = []
+let pendingScreenshot = false
 
 
 function init() {
   // https://threejs.org/docs/#api/en/renderers/WebGLRenderer
   // This object will render our scene
-  renderer = new THREE.WebGLRenderer()
+  renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, antialias: true })
 
   container = document.getElementById("threejs-container")
 
@@ -63,7 +65,9 @@ function init() {
 
   // https://threejs.org/docs/#api/en/cameras/PerspectiveCamera
   camera = new THREE.PerspectiveCamera(75, container.offsetWidth / container.offsetHeight, 0.1, 1000)
-  camera.position.set(0, 0, 40)
+  camera.up.set(0,0,1);
+  camera.position.set(4365, 4033, 2292)
+  
 
   // https://threejs.org/docs/?q=scene#api/en/scenes/Scene
   scene = new THREE.Scene()
@@ -81,7 +85,7 @@ function init() {
   scene.add(ambientlight)
 
   const directionalLight = new THREE.DirectionalLight(0xffffff, 2)
-  directionalLight.position.set(1, 1, 0)
+  directionalLight.position.set(1.22, 1, 0)
   scene.add(directionalLight)
 
   const directionalLight2 = new THREE.DirectionalLight(0xffffff, 2)
@@ -98,12 +102,12 @@ function init() {
 // this function runs Compute
 async function compute() {
   console.log("Runnning compute... \ndata sent: ", props.data)
+
+  //log camera position
+  console.log( camera.position)
   
   //check if there's a an uploaded STl file
-  if(props.data.encodedFile == null){
-    alert("Please upload an STL file!")
-    return
-  }
+
 
   const doc = await runCompute(props.data, props.path)
   
@@ -131,140 +135,6 @@ async function compute() {
     // add object graph from rhino model to three.js scene
     object.traverse((child) => {
 
-      if (child.isMesh) {
-        //asign wireframe normal material to mesh
-        if (child.userData.hasOwnProperty("attributes") && child.userData.attributes.hasOwnProperty("userStrings")) {
-
-          //get color from userStrings
-          const nameData = child.userData.attributes.userStrings[0]
-          const name = nameData[1]
-
-          //default material is gh color, transparent and double sided
-          const mat = child.material
-          mat.transparent = true
-          mat.opacity = 0.5
-          mat.side = THREE.DoubleSide
-
-
-          if (name == "Input Mesh") {
-            //make mesh wireframe material color light gray
-            const wireframe = new THREE.MeshBasicMaterial({ color: 0xe0e0e0, wireframe: true })
-            child.material = wireframe
-            
-            // child.visible = props.previewData["Input Mesh"]
-            child.visible = !props.socket
-
-            
-          }
-          
-          if (name == "Lock Body") {
-            child.visible = props.previewData["Lock Body"]
-          }
-          
-          if (name == "Socket") {
-            child.visible = props.previewData["Socket"]  
-          }
-
-          if (name == "Cut Body") {
-            // child.visible = props.previewData["Cut Body"]  
-            child.visible = !props.socket
-
-          }
-
-          if (name == "Ring") {
-            child.visible = props.previewData["Ring"]  
-          }
-
-          if (name == "Inner Loft") {
-            child.visible = props.previewData["Inner Loft"]  
-          }
-
-          if (name == "Outer Loft") {
-            // child.visible = props.previewData["Outer Loft"] 
-            child.visible = !props.socket 
-          }
-
-          if (name == "Dims") {
-            child.visible = props.previewData["Dims"] 
-            const basicmat = new THREE.MeshBasicMaterial({ color: 0x000000 })
-            basicmat.side = THREE.DoubleSide
-            child.material = basicmat
-            
-
-          }
-
-          if (name == "Split Planes") {
-            child.visible = props.previewData["Split Planes"] 
-
-            // apply three gray two sided transparent material
-            const transmat = new THREE.MeshBasicMaterial({ color: 0x808080, side: THREE.DoubleSide, transparent: true, opacity: 0.5 })
-            child.material = transmat
-
-          } 
-
-          if (name == "Single Mesh") {
-            child.visible = props.previewData["Single Mesh"] 
-
-            // apply solid material
-            const meshmat = child.material.clone()
-            meshmat.transparent = false
-            child.material = meshmat
-
-            //clone to export meshes
-            exportMeshes.push(child.clone())
-
-          } 
-
-          if (name == "Lower Mesh") {
-            child.visible = props.previewData["Lower Mesh"] 
-
-            // apply solid material
-            const meshmat = child.material.clone()
-            meshmat.transparent = false
-            child.material = meshmat
-
-            //clone to export meshes
-            exportMeshes.push(child.clone())
-
-          }
-
-          if (name == "Upper Mesh") {
-            child.visible = props.previewData["Upper Mesh"] 
-
-            // apply solid material
-            const meshmat = child.material.clone()
-            meshmat.transparent = false
-            child.material = meshmat
-
-            //clone to export meshes
-            exportMeshes.push(child.clone())
-
-          }
-
-          if (name == "Liner") {
-            child.visible = props.previewData["Liner"] 
-
-            // apply solid material
-            const meshmat = child.material.clone()
-            meshmat.transparent = false
-            child.material = meshmat
-
-            //clone to export meshes
-            exportMeshes.push(child.clone())
-
-          }
-
-        }
-      }
-
-
-      if (child.isLine) {
-
-        //assign black color to output lines
-        const linemat = new THREE.LineBasicMaterial({ color: 0x000000 })
-        child.material = linemat
-
-      }
 
 
     })
@@ -273,13 +143,14 @@ async function compute() {
 
     scene.add(object)
 
-    // zoom to extents
-    for (let child of scene.children) {
-      if (child.type == "Object3D") {
-        // zoom to extents
-        zoomCameraToSelection(camera, controls, child.children)
-
+    if (!hasZoomedToExtents.value) {
+      // zoom to extents once after initial scene load
+      for (let child of scene.children) {
+        if (child.type == "Object3D") {
+          zoomCameraToSelection(camera, controls, child.children)
+        }
       }
+      hasZoomedToExtents.value = true
     }
 
     console.log("Compute done")
@@ -321,6 +192,41 @@ function animate() {
 
 
   renderer.render(scene, camera);
+  if (pendingScreenshot) {
+    captureScreenshot()
+    pendingScreenshot = false
+  }
+
+  //console log camera position
+  // console.log("camera position", camera.position)
+
+}
+
+function requestScreenshot() {
+  pendingScreenshot = true
+}
+
+function captureScreenshot() {
+  if (!renderer || !renderer.domElement) {
+    return
+  }
+
+  const dataUrl = renderer.domElement.toDataURL("image/png")
+  const link = document.createElement("a")
+  link.style.display = "none"
+  link.href = dataUrl
+  link.download = buildScreenshotFilename()
+
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+}
+
+function buildScreenshotFilename() {
+  const now = new Date()
+  const pad = (value) => String(value).padStart(2, "0")
+  const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`
+  return `threejs-screenshot-${stamp}.png`
 }
 
 // This will be run whenever the window is resized
@@ -340,7 +246,7 @@ function onWindowResize() {
 
 
  // Helper function that behaves like rhino's "zoom to selection", but for three.js!
-function zoomCameraToSelection(camera, controls, selection, fitOffset = 1.1) {
+function zoomCameraToSelection(camera, controls, selection, fitOffset = 1.3) {
 
   const box = new THREE.Box3();
 
@@ -434,19 +340,20 @@ function downloadStl() {
 onMounted(async () => {
   init()
   await loadRhino()
-  // compute();
+  compute();
 })
 
 defineExpose({
   toggleGeometry,
-  downloadStl
+  downloadStl,
+  requestScreenshot
 });
 
 // //onUpdated is called when an input prop is changed
 // // this runs compute whenever the input data changes
-// onUpdated(() => {
-//   compute();
-// })
+onUpdated(() => {
+  compute();
+})
 
 
 
