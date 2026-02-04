@@ -1,27 +1,8 @@
 <script setup>
-import vakLogo from "../assets/logos/VAK-logo.png"
-
-defineProps({
-  title: { type: String, default: "Info" }
+const props = defineProps({
+  title: { type: String, default: "Info" },
+  entries: { type: Array, default: () => [] }
 })
-
-const infoEntries = [
-  {
-    title: "Roosevelt Island",
-    description:
-      "The model is inspired by the competition entree of Oswald Matthias Ungers in the 1974 housing competition."
-  },
-  {
-    title: "IBA '87 Berlin",
-    description:
-      "The model is inspired by the 1987 housing development for the Internationale Bau Ausstellung in Berlin."
-  },
-  {
-    title: "Tour & Taxis Brussels",
-    description:
-      "The model is inspired by the 2025 housing development on the Tour&Taxis site in Brussels, for which a mix of building types of similar sizes was produced by a group of international designers."
-  }
-]
 </script>
 
 <template>
@@ -31,9 +12,9 @@ const infoEntries = [
         <h2 class="info-panel__title">{{ title }}</h2>
       </section>
       <section class="info-panel__section info-panel__section--content">
-        <div class="info-panel__list">
+        <div v-if="props.entries.length" class="info-panel__list">
           <article
-            v-for="entry in infoEntries"
+            v-for="entry in props.entries"
             :key="entry.title"
             class="info-panel__entry"
           >
@@ -41,6 +22,9 @@ const infoEntries = [
             <p class="info-panel__entry-text">{{ entry.description }}</p>
           </article>
         </div>
+        <p v-else class="info-panel__summary">
+          Select a variant to see its description.
+        </p>
       </section>
       <section class="info-panel__section info-panel__section--actions">
         <!-- <button type="button" class="info-panel__button">

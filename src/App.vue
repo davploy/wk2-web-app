@@ -2,6 +2,7 @@
 import { RouterView } from "vue-router"
 import Header from "./components/Header.vue"
 import InfoPanel from "./components/InfoPanel.vue"
+import { infoPanelTitle, infoPanelEntries } from "./stores/infoPanelStore"
 </script>
 
 <!-- Template is a HTML-based syntax that allows you to bind the rendered DOM elements
@@ -10,7 +11,12 @@ with data, objects, functions etc. -->
   <Header title=""></Header>
 
   <div id="content">
-    <InfoPanel id="info-panel" class="container" title="" />
+    <InfoPanel
+      id="info-panel"
+      class="container"
+      :title="infoPanelTitle"
+      :entries="infoPanelEntries"
+    />
     <RouterView />
   </div>
 
