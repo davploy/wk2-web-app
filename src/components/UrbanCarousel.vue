@@ -9,6 +9,10 @@ const props = defineProps({
   activeIndex: {
     type: Number,
     default: 0
+  },
+  emptyMessage: {
+    type: String,
+    default: "Add images to the assets folder to populate this carousel."
   }
 })
 
@@ -27,7 +31,7 @@ function goTo(index) {
       <img class="carousel-image" :src="currentImage" alt="Urban variant" />
     </div>
     <p v-else class="empty-message">
-      Add images to `src/assets/urban-variantes/` (01.jpg, 02.jpg, 03.jpg).
+      {{ props.emptyMessage }}
     </p>
     <div v-if="props.images.length" class="dots">
       <button

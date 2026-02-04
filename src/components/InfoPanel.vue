@@ -1,6 +1,7 @@
 <script setup>
 const props = defineProps({
   title: { type: String, default: "Info" },
+  topDescription: { type: String, default: "" },
   entries: { type: Array, default: () => [] }
 })
 </script>
@@ -12,6 +13,9 @@ const props = defineProps({
         <h2 class="info-panel__title">{{ title }}</h2>
       </section>
       <section class="info-panel__section info-panel__section--content">
+        <p v-if="props.topDescription" class="info-panel__summary">
+          {{ props.topDescription }}
+        </p>
         <div v-if="props.entries.length" class="info-panel__list">
           <article
             v-for="entry in props.entries"
@@ -19,10 +23,20 @@ const props = defineProps({
             class="info-panel__entry"
           >
             <h3 class="info-panel__entry-title">{{ entry.title }}</h3>
-            <p class="info-panel__entry-text">{{ entry.description }}</p>
+            <p v-if="entry.description" class="info-panel__entry-text">
+              {{ entry.description }}
+            </p>
+            <table v-if="entry.tableRows" class="info-panel__table">
+              <tbody>
+                <tr v-for="row in entry.tableRows" :key="row.label">
+                  <th class="info-panel__table-label">{{ row.label }}</th>
+                  <td class="info-panel__table-value">{{ row.value }}</td>
+                </tr>
+              </tbody>
+            </table>
           </article>
         </div>
-        <p v-else class="info-panel__summary">
+        <p v-else-if="!props.topDescription" class="info-panel__summary">
           Select a variant to see its description.
         </p>
       </section>
@@ -86,6 +100,25 @@ const props = defineProps({
 .info-panel__summary {
   margin: 0;
   font-size: 0.95rem;
+}
+
+.info-panel__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.info-panel__table-label,
+.info-panel__table-value {
+  text-align: left;
+  padding: 4px 0;
+  border-bottom: 1px solid #e2e2e2;
+}
+
+.info-panel__table-label {
+  color: #2c3e50;
+  font-weight: 600;
+  width: 55%;
 }
 
 .info-panel__button {

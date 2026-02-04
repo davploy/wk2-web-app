@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from "vue-router"
 import ConfiguratorPage from "../views/ConfiguratorPage.vue"
 import UrbanVariantsPage from "../views/UrbanVariantsPage.vue"
-import TheDaltonsPage from "../views/TheDaltonsPage.vue"
+import RobloxPage from "../views/RobloxPage.vue"
 import AboutWkPage from "../views/AboutWkPage.vue"
 
 const router = createRouter({
@@ -22,9 +22,9 @@ const router = createRouter({
       component: UrbanVariantsPage
     },
     {
-      path: "/the-daltons",
-      name: "the-daltons",
-      component: TheDaltonsPage
+      path: "/roblox",
+      name: "roblox",
+      component: RobloxPage
     },
     {
       path: "/about-wk",

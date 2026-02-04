@@ -59,6 +59,10 @@ onBeforeUnmount(() => {
   <div id="page-content" class="container">
     <h2>Urban Variants</h2>
     <p>Explore the Urban Variants collection and related project material here.</p>
-    <UrbanCarousel :images="images" v-model:activeIndex="activeIndex" />
+    <UrbanCarousel
+      :images="images"
+      v-model:activeIndex="activeIndex"
+      emptyMessage="Add images to `src/assets/urban-variantes/` (01.jpg, 02.jpg, 03.jpg)."
+    />
   </div>
 </template>

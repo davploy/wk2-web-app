@@ -12,7 +12,7 @@ defineProps({
 
 const menuItems = [
   { id: "urban-variants", label: "Urban Variants", to: "/urban-variants" },
-  { id: "the-daltons", label: "The Daltons", to: "/the-daltons" },
+  { id: "roblox", label: "Roblox", to: "/roblox" },
   { id: "about-wk", label: "About WK 2.0", to: "/about-wk" },
   { id: "configurator", label: "Configurator", to: "/configurator" }
 ]
