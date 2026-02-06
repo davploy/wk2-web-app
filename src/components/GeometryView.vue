@@ -45,7 +45,8 @@ watch(() => props.previewData, (newValue) => {
 
 
 // Three js objects
-let renderer, camera, scene, controls, container, exportscene
+let renderer, camera, scene, controls, container, exportscene, floorMesh
+let directionalLight, directionalLight2
 let exportMeshes = []
 let pendingScreenshot = false
 let screenshotAfterCompute = false
@@ -55,6 +56,10 @@ function init() {
   // https://threejs.org/docs/#api/en/renderers/WebGLRenderer
   // This object will render our scene
   renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, antialias: true })
+  renderer.setPixelRatio(window.devicePixelRatio || 1)
+  renderer.outputColorSpace = THREE.SRGBColorSpace
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap
 
   container = document.getElementById("threejs-container")
 
@@ -73,7 +78,7 @@ function init() {
   // https://threejs.org/docs/?q=scene#api/en/scenes/Scene
   scene = new THREE.Scene()
 
-  scene.background = new THREE.Color("#f5f6fa")
+  scene.background = new THREE.Color("#ffffff")
 
 
 
@@ -81,18 +86,35 @@ function init() {
   controls = new OrbitControls(camera, renderer.domElement)
 
   // add some ambient light here
-  const ambientlight = new THREE.AmbientLight(0xffffff, 1)
+  const ambientlight = new THREE.AmbientLight(0xffffff, 0.9)
   ambientlight.position.set(0, 0, 0)
   scene.add(ambientlight)
 
-  const directionalLight = new THREE.DirectionalLight(0xffffff, 2)
-  directionalLight.position.set(1.22, 1, 0)
+  directionalLight = new THREE.DirectionalLight(0xffffff, 0.9)
+  directionalLight.position.set(1.2, 1, 1)
+  directionalLight.castShadow = true
+  directionalLight.shadow.mapSize.width = 2048
+  directionalLight.shadow.mapSize.height = 2048
+  directionalLight.shadow.camera.near = 1
+  directionalLight.shadow.camera.far = 50000
+  directionalLight.shadow.camera.left = -20000
+  directionalLight.shadow.camera.right = 20000
+  directionalLight.shadow.camera.top = 20000
+  directionalLight.shadow.camera.bottom = -20000
+  directionalLight.shadow.bias = -0.0001
   scene.add(directionalLight)
 
-  const directionalLight2 = new THREE.DirectionalLight(0xffffff, 2)
-  directionalLight2.position.set(-1, 1, 0)
+  directionalLight2 = new THREE.DirectionalLight(0xffffff, 0.7)
+  directionalLight2.position.set(-1, 1, 0.6)
   scene.add(directionalLight2)
 
+  const floorGeometry = new THREE.PlaneGeometry(20000, 20000)
+  const floorMaterial = new THREE.ShadowMaterial({ opacity: 0.25 })
+  floorMesh = new THREE.Mesh(floorGeometry, floorMaterial)
+  floorMesh.position.set(0, 0, 0)
+  floorMesh.receiveShadow = true
+  floorMesh.userData.isShadowFloor = true
+  scene.add(floorMesh)
 
 
   // add fun shape
@@ -119,7 +141,7 @@ async function compute() {
 
   // clear objects from scene
   scene.traverse((child) => {
-    if (!child.isLight) {
+    if (!child.isLight && !child.userData?.isShadowFloor) {
       scene.remove(child)
     }
   })
@@ -135,9 +157,22 @@ async function compute() {
     ///////////////////////////////////////////////////////////////////////
     // add object graph from rhino model to three.js scene
     object.traverse((child) => {
+      if (child.isMesh) {
+        child.material = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          metalness: 0,
+          roughness: 0.95
+        })
+        child.material.needsUpdate = true
+        child.castShadow = true
 
-
-
+        const edges = new THREE.LineSegments(
+          new THREE.EdgesGeometry(child.geometry, 30),
+          new THREE.LineBasicMaterial({ color: 0xb5bbc3 })
+        )
+        edges.renderOrder = 1
+        child.add(edges)
+      }
     })
 
 
@@ -152,6 +187,33 @@ async function compute() {
         }
       }
       hasZoomedToExtents.value = true
+    }
+
+    const bounds = new THREE.Box3().setFromObject(object)
+    const size = bounds.getSize(new THREE.Vector3())
+    const center = bounds.getCenter(new THREE.Vector3())
+    const maxDim = Math.max(size.x, size.y, size.z)
+
+    if (floorMesh) {
+      const floorScale = Math.max((maxDim * 3) / 20000, 1)
+      floorMesh.scale.set(floorScale, floorScale, 1)
+      floorMesh.position.set(center.x, center.y, bounds.min.z)
+    }
+
+    if (directionalLight) {
+      const lightDirection = new THREE.Vector3(1, 1, 1).normalize()
+      const lightDistance = maxDim * 2
+      directionalLight.position.copy(center).add(lightDirection.multiplyScalar(lightDistance))
+      directionalLight.target.position.copy(center)
+      scene.add(directionalLight.target)
+
+      directionalLight.shadow.camera.left = -maxDim
+      directionalLight.shadow.camera.right = maxDim
+      directionalLight.shadow.camera.top = maxDim
+      directionalLight.shadow.camera.bottom = -maxDim
+      directionalLight.shadow.camera.near = 1
+      directionalLight.shadow.camera.far = lightDistance * 4
+      directionalLight.shadow.camera.updateProjectionMatrix()
     }
 
     if (screenshotAfterCompute) {
