@@ -48,6 +48,7 @@ watch(() => props.previewData, (newValue) => {
 let renderer, camera, scene, controls, container, exportscene
 let exportMeshes = []
 let pendingScreenshot = false
+let screenshotAfterCompute = false
 
 
 function init() {
@@ -153,6 +154,11 @@ async function compute() {
       hasZoomedToExtents.value = true
     }
 
+    if (screenshotAfterCompute) {
+      requestScreenshot()
+      screenshotAfterCompute = false
+    }
+
     console.log("Compute done")
   });
   
@@ -204,6 +210,10 @@ function animate() {
 
 function requestScreenshot() {
   pendingScreenshot = true
+}
+
+function queueScreenshotAfterCompute() {
+  screenshotAfterCompute = true
 }
 
 function captureScreenshot() {
@@ -346,7 +356,8 @@ onMounted(async () => {
 defineExpose({
   toggleGeometry,
   downloadStl,
-  requestScreenshot
+  requestScreenshot,
+  queueScreenshotAfterCompute
 });
 
 // //onUpdated is called when an input prop is changed

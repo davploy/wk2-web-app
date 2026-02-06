@@ -202,6 +202,13 @@ function runCompute(newVal) {
   compute.value = newVal
 }
 
+function runRender(newVal) {
+  compute.value = newVal
+  if (newVal && childRef.value) {
+    childRef.value.queueScreenshotAfterCompute()
+  }
+}
+
 const downloadSTL = () => {
   console.log("Button was clicked!")
   if (childRef.value) {
@@ -281,7 +288,7 @@ const previewData = computed(() => {
         @update="updateToggleValue(ThirdTowerName, $event)" />
 
       <!-- Compute Button component-->
-      <RenderButton title="Render" @click="runCompute" :isDisabled="isButtonDisabled" />
+      <RenderButton title="Render" @click="runRender" :isDisabled="isButtonDisabled" />
       <ComputeButton title="Preview Plans" @click="runCompute" :isDisabled="isButtonDisabled" />
       <ComputeButton title="View Specifications" @click="runCompute" :isDisabled="isButtonDisabled" />
     </div>

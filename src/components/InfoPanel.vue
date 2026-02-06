@@ -99,19 +99,19 @@ const props = defineProps({
 
 .info-panel__summary {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.8rem;
 }
 
 .info-panel__table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.85rem;
+  font-size: 0.7rem;
 }
 
 .info-panel__table-label,
 .info-panel__table-value {
   text-align: left;
-  padding: 4px 0;
+  padding: 2px 0;
   border-bottom: 1px solid #e2e2e2;
 }
 

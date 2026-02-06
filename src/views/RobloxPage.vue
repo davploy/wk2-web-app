@@ -17,7 +17,7 @@ const images = computed(() => {
 const activeIndex = ref(0)
 
 const robloxOverview =
-  "TYPES OF ROBLOX'S\nThe standard L-type is based on the most compact form—the cube—kept within maximum depth and height limits to remain a low-rise building. Its floorplans are designed to support long-term adaptability, allowing residents to expand or reduce their apartment over time (the FLEX principle). The roof-to-floor ratio is near optimal for capturing sufficient rainwater and solar gain. Combined with geothermal heating/cooling and photovoltaic panels, the building can cover most of its operational energy needs. The number of households remains below 30, supporting community cohesion.\n\nThe XL-type nearly doubles this capacity for scenarios where higher urban density is desired. The NO FLEX option introduces a narrower floorplan: the adaptability of individual units is removed and replaced by shared rooftop spaces serving the entire building."
+  "The standard L-type is based on the most compact form—the cube—kept within maximum depth and height limits to remain a low-rise building. Its floorplans are designed to support long-term adaptability, allowing residents to expand or reduce their apartment over time (the FLEX principle). The roof-to-floor ratio is near optimal for capturing sufficient rainwater and solar gain. Combined with geothermal heating/cooling and photovoltaic panels, the building can cover most of its operational energy needs. The number of households remains below 30, supporting community cohesion.\n\nThe XL-type nearly doubles this capacity for scenarios where higher urban density is desired. The NO FLEX option introduces a narrower floorplan: the adaptability of individual units is removed and replaced by shared rooftop spaces serving the entire building."
 
 const variantDescriptions = [
   {
@@ -145,7 +145,7 @@ watch(
   (variant) => {
     if (variant) {
       setInfoPanel({
-        title: "Roblox",
+        title: "TYPES OF ROBLOX'S",
         topDescription: robloxOverview,
         entries: [variant]
       })
